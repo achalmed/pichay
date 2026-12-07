@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  config.sh — Todo lo ajustable de Qullqa, en un solo sitio
+#  config.sh — Todo lo ajustable de Pichay, en un solo sitio
 # =============================================================================
 #
-#  Qullqa cuida el disco: lo que lo llena, lo que lo vigila y (desde la fase
-#  siguiente) las copias. Tras cambiar un calendario o un umbral:
+#  Pichay cuida el espacio en disco: lo que lo llena y cuánto queda. Las copias son
+#  otro programa (waqaychay) y la RAM, otro (scripts-linux/script_alerta_ram).
+#  Tras cambiar un calendario o un umbral:
 #      pichay instalar --aplicar
 #
 #  Viene de la unión de dos suites de scripts-linux que hacían lo mismo por
@@ -62,7 +63,7 @@ NIVELES_DISCO=(
 
 # --- Cómo suena y cómo se ve ----------------------------------------------
 DIR_SONIDOS="/usr/share/sounds/ocean/stereo"   # tema de sonidos de Plasma 6 (1–1,5 s cada uno)
-NOMBRE_APP="Qullqa"
+NOMBRE_APP="Pichay"
 NOTIF_DURACION_MS=15000        # cuánto dura en pantalla la de urgencia normal
 NOTIF_ID_DISCO=70031           # id fijo: cada aviso reemplaza al anterior y no se apilan
 VOLUMEN=80                     # % que se pasa a paplay; no toca el volumen del sistema
@@ -145,7 +146,7 @@ NUNCA=(
     "${DIR_CLAUDE}/Partitions"          # las sesiones ya iniciadas del navegador del panel: borrarlas obliga a entrar de nuevo
     "${PICTURES_DIR}"                   # archivo fotográfico curado por el autor durante años, sin duplicados
     "${HOME}/.claude/projects"          # transcripciones de las sesiones: es historial de trabajo, no caché
-    "${RESPALDOS_DIR}"                  # la sede de los respaldos: Qullqa copia ahí, no limpia ahí (N 10.3)
+    "${RESPALDOS_DIR}"                  # la sede de los respaldos: ahí copia waqaychay; Pichay no limpia ahí (N 10.3)
     "${DOCS_ROOT}/diario"               # sensible (N 6.5): el diario personal
     "${PERSONAL_DIR}"                   # sensible: archivo personal y administrativo
     "${DESPACHO_DIR}"                   # sensible: los registros del despacho

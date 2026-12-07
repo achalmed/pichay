@@ -2,7 +2,7 @@
 # Del SISTEMA: /var/lib/snapd/snaps no es de la carpeta de inicio y pide root. Por eso llama al
 # ayudante copiado en @AYUDANTE_SNAPS@ y no al programa, que resuelve rutas de usuario.
 [Unit]
-Description=Qullqa, espacio: retira las revisiones viejas (deshabilitadas) de los snaps
+Description=Pichay, espacio: retira las revisiones viejas (deshabilitadas) de los snaps
 Wants=snapd.service
 After=snapd.service
 

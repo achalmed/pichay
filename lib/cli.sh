@@ -19,7 +19,7 @@ show_help() {
     cat <<AYUDA
 Uso: pichay <subcomando> [opciones]
 
-Qullqa cuida el espacio en disco: retira lo que lo llena y vuelve a crecer solo
+Pichay cuida el espacio en disco: retira lo que lo llena y vuelve a crecer solo
 (las cachés de las herramientas, los paquetes viejos y las revisiones deshabilitadas
 de los snaps) y avisa por KDE cuando quedan menos de ${UMBRAL_LIBRE_GB} GB libres.
 

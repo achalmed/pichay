@@ -1,7 +1,7 @@
 # pichay-aviso.service.in — plantilla; la renderiza «pichay instalar». La unidad instalada no se edita.
 # Solo lee: mira cuánto disco queda y, si está bajo el umbral, lo notifica. Nunca borra ni escribe.
 [Unit]
-Description=Qullqa: avisa cuando quedan menos de @UMBRAL_LIBRE_GB@ GB libres en el disco
+Description=Pichay: avisa cuando quedan menos de @UMBRAL_LIBRE_GB@ GB libres en el disco
 Documentation=file://@PICHAY@/README.md
 
 [Service]

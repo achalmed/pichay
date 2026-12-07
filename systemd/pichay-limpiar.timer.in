@@ -1,6 +1,6 @@
 # pichay-limpiar.timer.in — plantilla; la renderiza «pichay instalar». El calendario, en config.sh.
 [Unit]
-Description=Qullqa, espacio: retira cada cierto tiempo las cachés que vuelven a crecer
+Description=Pichay, espacio: retira cada cierto tiempo las cachés que vuelven a crecer
 
 [Timer]
 OnCalendar=@CALENDARIO_LIMPIAR@

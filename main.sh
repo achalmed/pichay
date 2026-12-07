@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#  main.sh — Qullqa: el cuidado del disco
+#  main.sh — Pichay: el espacio en disco
 #
 #  Punto de entrada único: carga la configuración y los módulos de lib/, parsea los argumentos,
 #  inicializa el logger, valida lo que el subcomando necesita y lo ejecuta. La lógica vive en lib/.

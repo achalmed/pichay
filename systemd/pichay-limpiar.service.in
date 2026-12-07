@@ -1,6 +1,6 @@
 # pichay-limpiar.service.in — plantilla; la renderiza «pichay instalar». La unidad instalada no se edita.
 [Unit]
-Description=Qullqa, espacio: retira las cachés de la carpeta de inicio que vuelven a crecer
+Description=Pichay, espacio: retira las cachés de la carpeta de inicio que vuelven a crecer
 Documentation=file://@PICHAY@/README.md
 
 [Service]

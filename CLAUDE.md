@@ -72,13 +72,14 @@ instaladas no se editan a mano; se regeneran).
 - **`bytes_de()` existe dos veces en la historia.** La de `lib/entradas.sh` recibe una ruta; la que venía de
   `snaps_viejos` recibía nombre y revisión. Al unir se renombró a `snaps_viejos_rutas()`, que devuelve **rutas**
   para que entre en el motor común. No reintroducir la otra forma.
+- **Los commits siguen Conventional Commits** (`tipo(ámbito): asunto`, RQ-COD-07). Los veinte primeros de este repo
+  no lo hacen y **no se reescriben**: la norma 10.11 dice que el historial no se toca. De aquí en adelante, sí.
 - **Las pruebas son `unittest`, no `pytest`.** A propósito: `tests/run.sh` usa pytest si está y cae a unittest si
   no. El 2026-12-07 una migración de conda dejó la máquina sin pytest en ningún intérprete, y eso no debe impedir
   verificar nada.
 - **`--solo` con un id inexistente sale 2 a propósito.** Si solo avisara, el timer saldría 0 sin haber limpiado:
   la forma perfecta de no enterarse de nada.
-- **El `informe` del aviso de disco es el silencioso.** `avisar_disco` llama a `informe_silencioso` y no a
-  `informe`: si no, el journal se llenaría con la tabla entera cada media hora.
+- **El aviso usa `informe_silencioso`**, no `informe`: si no, el journal se llenaría con la tabla cada media hora.
 - **La entrada `papelera` borra parejas.** Cada `.trashinfo` arrastra el archivo que describe; la antigüedad se mide
   en el `.trashinfo`, no en lo tirado, porque el `mtime` de lo tirado es el del original.
 - **`bleachbit --preview` escribe `bleachbit.ini`** si no existe, igual que flatpak con su instalación. Por eso no

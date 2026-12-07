@@ -145,7 +145,7 @@ probar_niveles() {
         sonar "$NIVEL_SONIDO"
         sleep 2
     done
-    notificar "${NOTIF_ID_DISCO}" normal drive-harddisk "Qullqa: prueba" "Así se verá el aviso de disco." >/dev/null
+    notificar "${NOTIF_ID_DISCO}" normal drive-harddisk "Pichay: prueba" "Así se verá el aviso de disco." >/dev/null
     log_ok "prueba terminada."
     return 0
 }

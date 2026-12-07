@@ -1,6 +1,6 @@
 # pichay-snaps.timer.in — plantilla; la renderiza «pichay instalar». El calendario, en config.sh.
 [Unit]
-Description=Qullqa, espacio: retira cada cierto tiempo las revisiones viejas de los snaps
+Description=Pichay, espacio: retira cada cierto tiempo las revisiones viejas de los snaps
 
 [Timer]
 OnCalendar=@CALENDARIO_SNAPS@
