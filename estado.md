@@ -28,6 +28,13 @@ actualizado: 2026-12-07
   métodos de su orquestador vinieron los 21 del mapa; los 19 de duplicados, comparación e informe se quedaron allí.
   Se quedaron fuera también los enlaces simbólicos, la exportación a CSV/Excel y las propiedades de un archivo: son
   instrumentos de laboratorio. Una prueba vigila esa frontera (`test_el_controlador_no_arrastra_lo_que_se_quedo`).
+- **2026-12-07 · `filesystem-studio` no se toca** (decisión del autor: «no toques filesystem-studio, no estés
+  alterando cosas»). Su instrumento «Mapa» y su `services/analisis.py` se quedan donde están, así que el análisis
+  queda **duplicado a propósito** entre los dos repos. No es descuido: al ir a retirarlo se midió que allí el mismo
+  escaneo alimenta la vista de enlaces simbólicos (`laboratorio.py:150`) y el informe de auditoría, que se quedan
+  por la frontera, y el autor prefirió la duplicación antes que la cirugía en un repo público y en uso. Si algún
+  día molesta, la salida limpia es llevar `analisis.py` a `core/py-common`: mide árboles de archivos y no sabe nada
+  de ningún proyecto, solo biblioteca estándar.
 - **Los snaps dejan de ser una suite** y son el tipo `snaps` de `ENTRADAS`, con su ayudante root en `sbin/` y la
   opción `--solo <id>` para que la unidad del sistema corra esa entrada sin tocar las de la carpeta de inicio.
 
@@ -37,13 +44,6 @@ nada en curso.
 
 ## Por hacer
 
-- 2026-12-07 · **`filesystem-studio` no se toca** (decisión del autor: «no toques filesystem-studio, no estés
-  alterando cosas»). Su instrumento «Mapa» y su `services/analisis.py` se quedan donde están, así que el análisis
-  queda **duplicado a propósito** entre los dos repos. No es descuido: al ir a retirarlo se midió que allí el mismo
-  escaneo alimenta la vista de enlaces simbólicos (`laboratorio.py:150`) y el informe de auditoría, que se quedan
-  por la frontera, y el autor prefirió la duplicación antes que la cirugía en un repo público y en uso. Si algún
-  día molesta, la salida limpia es llevar `analisis.py` a `core/py-common`: mide árboles de archivos y no sabe nada
-  de ningún proyecto, solo biblioteca estándar.
 - 2026-12-07 · **Remoto público** (dueño: autor): nace privado y sin remoto, como se acordó; el remoto llega cuando
   la ventana funcione y el README lleve capturas sin rutas reales. El `LICENSE` (MIT) ya está desde el primer día.
 

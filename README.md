@@ -71,23 +71,21 @@ Dos oficios hoy, dos más en camino:
 Tres pantallas, no más: **Resumen** —cuánto queda libre, las tres tareas con lo que de verdad hicieron y qué
 liberaría cada entrada—, **Mapa del espacio** y **Extensiones**.
 
-El Resumen existe para responder de un golpe **«¿me queda disco y están corriendo las tareas?»**, que antes solo se
-sabía leyendo registros.
+El Resumen responde de un golpe **«¿me queda disco y están corriendo las tareas?»**, que antes solo se sabía
+leyendo registros.
 
 ![El mapa del espacio](docs/figuras/pichay-mapa.png)
 
-El **Mapa** vino de `filesystem-studio` el 2026-12-07, cuando el autor fijó la frontera: el espacio en disco es de
-Pichay y aquel repo se queda como laboratorio de archivos y enlaces. Los anillos dicen qué ocupa cada carpeta
-(tocar uno entra en ella) y a la derecha va lo más pesado. Lo que **no** vino, y no volverá: los duplicados —que
-existen para alimentar a los hardlinks, y eso es enlace, no espacio—, la comparación de carpetas y los informes.
+El **Mapa** vino de `filesystem-studio` el 2026-12-07, cuando el autor fijó la frontera: el espacio es de Pichay y
+aquel repo se queda como laboratorio de archivos y enlaces. Los anillos dicen qué ocupa cada carpeta (tocar uno
+entra en ella) y a la derecha va lo más pesado. No vino, ni volverá, lo que es laboratorio: duplicados —que
+alimentan a los hardlinks, y eso es enlace—, comparación de carpetas e informes.
 
-La fila de tareas es la razón de ser de la ventana. El 2026-12-07 se descubrió que `script_snaps_viejos` tenía su
-timer escrito desde el 10 de noviembre y **nunca se había instalado**, con 616 MB acumulados; y que una tarea de
-respaldo se saltó su única ventana del mes porque el disco externo no estaba conectado, sin dar ningún fallo. Las dos
-cosas se ven igual en `systemctl`: no aparecen. Aquí se dicen con todas las letras.
+La fila de tareas es la razón de ser de la ventana: el 2026-12-07 se descubrió que `script_snaps_viejos` llevaba
+desde el 10 de noviembre con su timer escrito y **nunca instalado**, y que una tarea de respaldo se saltó su única
+ventana del mes sin dar ningún fallo. Las dos cosas se ven igual en `systemctl`: no aparecen.
 
-No recalcula nada: lee `main.sh datos`, el mismo JSON que produce el motor de terminal. Una implementación, dos
-presentaciones.
+No recalcula nada: lee `main.sh datos`, el mismo JSON que produce el motor. Una implementación, dos presentaciones.
 
 ## Uso
 
@@ -148,8 +146,8 @@ python3 ../core/archivos.py validar pichay
 
 ## Límite honesto
 
-- **El aviso necesita sesión gráfica.** Sin ella, `notify-send` y `paplay` fallan en silencio y el aviso se pierde;
-  la limpieza no depende de eso y sigue corriendo.
+- **El aviso necesita sesión gráfica.** Sin ella, `notify-send` y `paplay` fallan en silencio; la limpieza no
+  depende de eso y sigue corriendo.
 - **La entrada `snaps` no se puede retirar desde el timer de usuario**: pide root. El informe la cuenta igual, para
   que `estado` diga lo que hay aunque hoy no se pueda tocar, y la retira `pichay-snaps.timer`.
 - **BleachBit decide sus propias rutas**, así que la lista `NUNCA` no lo alcanza. Lo que se le prohíbe va en
