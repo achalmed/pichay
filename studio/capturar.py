@@ -21,6 +21,8 @@ def main() -> int:
     ap.add_argument("salida")
     ap.add_argument("--esquema", default="", help="archivo .colors del esquema de color")
     ap.add_argument("--espera", type=int, default=2500, help="ms antes de disparar (el disco tarda en leerse)")
+    ap.add_argument("--vista", default="", choices=["", "resumen", "mapa", "extensiones"], help="qué pantalla")
+    ap.add_argument("--carpeta", default="", help="la carpeta que mide el mapa")
     args = ap.parse_args()
 
     # preferencias y caché aparte: una captura no debe cambiarle nada al autor
@@ -40,7 +42,14 @@ def main() -> int:
     piezas = construir(app)
     app.exponer("descripcionStudio", DESCRIPCION)
     app.cargar(QML_DIR / "Main.qml")
-    piezas["panel"].actualizar()
+    if args.carpeta:
+        piezas["mapa"].fijarCarpeta(args.carpeta)
+    if args.vista in ("mapa", "extensiones"):
+        for raiz in app.motor.rootObjects():
+            raiz.setProperty("vista", args.vista)
+        piezas["mapa"].analizar()
+    else:
+        piezas["panel"].actualizar()
 
     tareas = piezas["tareas"]
 

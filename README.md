@@ -68,9 +68,18 @@ Dos oficios hoy, dos más en camino:
 /usr/bin/python3 studio/main.py --instalar-lanzador  # el acceso directo del menú de aplicaciones
 ```
 
-Una sola pantalla, a propósito: existe para responder de un golpe **«¿me queda disco y están corriendo las
-tareas?»**, que hoy solo se sabe leyendo registros. De arriba abajo: cuánto queda libre; las tres tareas con lo que
-**de verdad** hicieron; y qué liberaría cada entrada.
+Tres pantallas, no más: **Resumen** —cuánto queda libre, las tres tareas con lo que de verdad hicieron y qué
+liberaría cada entrada—, **Mapa del espacio** y **Extensiones**.
+
+El Resumen existe para responder de un golpe **«¿me queda disco y están corriendo las tareas?»**, que antes solo se
+sabía leyendo registros.
+
+![El mapa del espacio](docs/figuras/pichay-mapa.png)
+
+El **Mapa** vino de `filesystem-studio` el 2026-12-07, cuando el autor fijó la frontera: el espacio en disco es de
+Pichay y aquel repo se queda como laboratorio de archivos y enlaces. Los anillos dicen qué ocupa cada carpeta
+(tocar uno entra en ella) y a la derecha va lo más pesado. Lo que **no** vino, y no volverá: los duplicados —que
+existen para alimentar a los hardlinks, y eso es enlace, no espacio—, la comparación de carpetas y los informes.
 
 La fila de tareas es la razón de ser de la ventana. El 2026-12-07 se descubrió que `script_snaps_viejos` tenía su
 timer escrito desde el 10 de noviembre y **nunca se había instalado**, con 616 MB acumulados; y que una tarea de

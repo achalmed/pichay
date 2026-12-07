@@ -23,6 +23,11 @@ actualizado: 2026-12-07
   un JSON con versión que emite el propio motor, así que la terminal y la ventana no pueden discrepar. La fila de
   tareas dice lo que `systemctl` no dice: cuáles **no están instaladas** y cuántas corridas se **saltaron** sin dar
   fallo —los dos casos que el 2026-12-07 costaron 616 MB y un manifiesto de sumas perdido—.
+- **2026-12-07 · El mapa del espacio**, que vino de `filesystem-studio` por decisión del autor («que se lleve el
+  espacio»): el análisis de un árbol (`services/analisis.py`), los anillos, el treemap y las extensiones. De los 44
+  métodos de su orquestador vinieron los 21 del mapa; los 19 de duplicados, comparación e informe se quedaron allí.
+  Se quedaron fuera también los enlaces simbólicos, la exportación a CSV/Excel y las propiedades de un archivo: son
+  instrumentos de laboratorio. Una prueba vigila esa frontera (`test_el_controlador_no_arrastra_lo_que_se_quedo`).
 - **Los snaps dejan de ser una suite** y son el tipo `snaps` de `ENTRADAS`, con su ayudante root en `sbin/` y la
   opción `--solo <id>` para que la unidad del sistema corra esa entrada sin tocar las de la carpeta de inicio.
 
@@ -32,12 +37,11 @@ nada en curso.
 
 ## Por hacer
 
-- 2026-12-07 · **Traer los instrumentos de espacio de `filesystem-studio`** (dueño: director), con la ventana y no
-  antes: el mapa de anillos, las extensiones y el análisis que los alimenta (`services/analisis.py`,
-  `controladores/espacio.py`, `AnillosEspacio.qml`, `MapaEspacio.qml`, `VistaMapa.qml` y `VistaExtensiones.qml`). El autor fijó la frontera el 2026-12-07: el espacio es de Pichay y Filesystem Studio se queda
-  como laboratorio de archivos y enlaces. **No se mueve `duplicados`**: existe para alimentar a `hardlinks`, que es
-  un enlace y no un espacio, y el hub depende de `script_hardlinks-creator`. Cuidado con
-  `controladores/laboratorio.py`, que orquesta todos los instrumentos juntos: el corte pasa por ahí.
+- 2026-12-07 · **Quitar el mapa de `filesystem-studio`** (dueño: director): allí siguen el instrumento «Mapa», sus
+  vistas y `services/analisis.py`, ahora duplicados con los de aquí. Mientras no se retiren, los dos repos miden el
+  espacio y la frontera está escrita pero no aplicada. Es cambio estructural en un repo público: va con su etiqueta,
+  y después hay que comprobar que su ventana abre, que sus pruebas pasan y que el hub sigue enlazando el tema con
+  `script_hardlinks-creator`.
 - 2026-12-07 · **Remoto público** (dueño: autor): nace privado y sin remoto, como se acordó; el remoto llega cuando
   la ventana funcione y el README lleve capturas sin rutas reales. El `LICENSE` (MIT) ya está desde el primer día.
 

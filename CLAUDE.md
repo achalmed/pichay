@@ -14,9 +14,9 @@ este archivo. Léase antes: `estado.md` y `README.md`.
   `ENTRADAS` (algo que ocupa y se puede retirar); si no cabe ahí, probablemente no es de este programa.
 - **La frontera con `filesystem-studio`** (decisión del autor, 2026-12-07): **el espacio en disco es de Pichay**;
   Filesystem Studio se queda como laboratorio de archivos y enlaces. La regla es simétrica: **Pichay no gana un
-  explorador y Filesystem Studio no gana un limpiador ni un timer.** Sus instrumentos de espacio (mapa de anillos,
-  extensiones y el análisis que los alimenta) vienen aquí; qué viene y qué no, en `estado.md`. Lo que NUNCA viene:
-  `duplicados`, que alimenta a `hardlinks` (enlace, no espacio), ni nada que el hub consuma.
+  explorador de archivos y Filesystem Studio no gana un limpiador ni un timer.** Sus instrumentos de espacio
+  —mapa de anillos, extensiones y `analisis.py`— **ya vinieron** (2026-12-07). Lo que NUNCA viene: `duplicados`,
+  que alimenta a `hardlinks` (enlace, no espacio), los informes, la comparación y la exportación a CSV/Excel.
 - **Lo que NO entra, y no es pendiente sino decisión** (del autor, 2026-12-07):
   **la alerta de RAM** (vive en `scripts-linux/script_alerta_ram`) y **los respaldos** (proyecto aparte). Estuvieron
   aquí unas horas y salieron. La razón vale para lo próximo que se proponga meter: la presión de RAM se resuelve

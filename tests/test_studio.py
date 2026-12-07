@@ -132,3 +132,46 @@ class Ventana(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MapaDelEspacio(unittest.TestCase):
+    """El mapa que vino de filesystem-studio: que mida bien y que no arrastre lo que se quedó allí."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="pichay-mapa-"))
+        self.addCleanup(lambda: __import__("shutil").rmtree(self.tmp, ignore_errors=True))
+
+    def test_escanear_mide_el_arbol(self):
+        from pichay_app.services import analisis
+        (self.tmp / "sub").mkdir()
+        (self.tmp / "sub" / "grande.bin").write_bytes(b"x" * 4096)
+        (self.tmp / "chico.txt").write_text("hola", encoding="utf-8")
+        a = analisis.totalizar(analisis.escanear(str(self.tmp)))
+        self.assertEqual(a.raiz.archivos, 2)
+        self.assertGreaterEqual(a.raiz.tamano, 4096)
+        self.assertEqual(a.raiz.carpetas, 1)
+
+    def test_los_anillos_y_el_treemap_salen_del_mismo_arbol(self):
+        from pichay_app.services import analisis
+        for i in range(4):
+            (self.tmp / f"d{i}").mkdir()
+            (self.tmp / f"d{i}" / "f.bin").write_bytes(b"x" * (1024 * (i + 1)))
+        a = analisis.totalizar(analisis.escanear(str(self.tmp)))
+        self.assertTrue(analisis.anillos(a.raiz))
+        self.assertTrue(analisis.mapa(a.raiz, 800, 600))
+
+    def test_squarify_reparte_todo_el_rectangulo(self):
+        """El treemap no puede perder ni inventar área: es la cifra que el usuario lee como «cuánto ocupa»."""
+        from pichay_app.services import analisis
+        valores = [50.0, 30.0, 15.0, 5.0]
+        celdas = analisis.squarify(valores, 0, 0, 100, 100)
+        area = sum(w * h for _, _, w, h in celdas)
+        self.assertAlmostEqual(area, 10000, delta=1)
+
+    def test_el_controlador_no_arrastra_lo_que_se_quedo(self):
+        """Duplicados, comparación e informes son del laboratorio: si vuelven aquí, la frontera se borró."""
+        from pichay_app.controladores.mapa import Mapa
+        for prohibido in ("buscarDuplicados", "comparar", "generarInforme", "grupos_para_unir", "exportarExtensiones"):
+            self.assertFalse(hasattr(Mapa, prohibido), f"{prohibido} no debería estar en Pichay")
+        for suyo in ("analizar", "mapa", "anillos", "barrasExtensiones", "irA", "subir"):
+            self.assertTrue(hasattr(Mapa, suyo), f"falta {suyo}")

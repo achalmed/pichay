@@ -18,6 +18,7 @@ from gui_comun.notificaciones import Notificador
 from gui_comun.qt import QObject, Signal, Slot
 from gui_comun.tareas import Tareas
 
+from pichay_app.controladores.mapa import Mapa
 from pichay_app.controladores.panel import Panel
 from pichay_app.rutas import QML_DIR, RECURSOS_DIR
 
@@ -26,7 +27,7 @@ NOMBRE = "Pichay"
 APP_VERSION = "1.0.0"
 ORG_NAME = "EdisonAchalma"
 APP_NAME = "Pichay"
-DESCRIPCION = ("El espacio en disco: cuánto queda, qué lo llena y qué se puede retirar (las cachés de las "
+DESCRIPCION = ("El espacio en disco: cuánto queda, el mapa de qué lo ocupa, qué se puede retirar (las cachés de las "
                "herramientas, los paquetes por versión, los runtimes de flatpak sin usar, la papelera y las "
                "revisiones viejas de los snaps), y —lo que no se ve en ningún otro sitio— si las tres tareas "
                "están de verdad instaladas y cuántas corridas se saltaron sin dar ningún fallo. "
@@ -59,6 +60,7 @@ def construir(app: Aplicacion) -> dict:
     interfaz = Interfaz()
     notificador = Notificador(APP_ID, NOMBRE)
     panel = Panel(tareas, consola)
+    mapa = Mapa(consola, tareas)
     # los avisos sin decisión van a las notificaciones de KDE, nunca a una franja dentro de la ventana
     panel.aviso.connect(lambda titulo, cuerpo: notificador.notificar(f"{titulo}\n{cuerpo}", "warn"))
 
@@ -74,6 +76,12 @@ def construir(app: Aplicacion) -> dict:
     acciones.registrar("disco.limpiar", "&Retirar lo que sobra…", "edit-delete", "Ctrl+Return", "Disco",
                        al_disparar=lambda *_: interfaz.pedir.emit("confirmar_limpieza", {}),
                        descripcion="Retira de verdad; pregunta antes", operacion="escritura")
+    acciones.registrar("mapa.analizar", "&Analizar la carpeta", "office-chart-pie", "Ctrl+M", "Mapa",
+                       al_disparar=lambda *_: mapa.analizar(),
+                       descripcion="Recorre la carpeta y dibuja qué ocupa cada cosa")
+    acciones.registrar("mapa.carpeta", "Elegir la &carpeta del mapa…", "folder-open", StandardKey.Open, "Mapa",
+                       al_disparar=lambda *_: interfaz.pedir.emit("carpeta", {}),
+                       descripcion="Qué carpeta se mide en el mapa del espacio")
     acciones.registrar("disco.terminal", "Abrir en la &terminal", "utilities-terminal", "Ctrl+T", "Disco",
                        al_disparar=lambda *_: interfaz.pedir.emit("ayuda_terminal", {}),
                        descripcion="Qué orden escribir para hacer esto mismo sin la ventana")
@@ -82,11 +90,12 @@ def construir(app: Aplicacion) -> dict:
         acciones.habilitar("disco.actualizar", not tareas.activa)
         acciones.habilitar("disco.simular", not tareas.activa and panel.hayDatos)
         acciones.habilitar("disco.limpiar", not tareas.activa and panel.hayDatos)
+        acciones.habilitar("mapa.analizar", not tareas.activa)
     tareas.cambiada.connect(estado)
     panel.cambiado.connect(estado)
     estado()
 
-    piezas = dict(consola=consola, tareas=tareas, interfaz=interfaz, panel=panel,
+    piezas = dict(consola=consola, tareas=tareas, interfaz=interfaz, panel=panel, mapa=mapa,
                   acciones=acciones, notificador=notificador)
     for nombre, objeto in piezas.items():
         app.exponer(nombre, objeto)
