@@ -15,7 +15,25 @@ import unittest
 from pathlib import Path
 
 PICHAY = Path(__file__).resolve().parents[1]
-RAIZ_REAL = PICHAY.parent
+
+
+def _raiz_real() -> Path:
+    """El ancestro que tiene `core/env.sh`: se **busca**, no se cuenta.
+
+    Contar carpetas hacia arriba (`parents[2]`) ata las pruebas a dónde esté hoy el repo: en un worktree,
+    en una copia o si el repo cambia de sitio, la cuenta apunta a una carpeta sin `core/` y todas mueren
+    buscando un `env.sh` que no existe. Lo encontró la sesión de Waqaychay el 2026-12-07, en su repo, al
+    poder correr por fin las pruebas sin pytest; aquí estaba el mismo error esperando.
+    """
+    d = PICHAY
+    while d != d.parent and not (d / "core" / "env.sh").is_file():
+        d = d.parent
+    if not (d / "core" / "env.sh").is_file():
+        raise RuntimeError("no encuentro core/env.sh subiendo desde " + str(PICHAY))
+    return d
+
+
+RAIZ_REAL = _raiz_real()
 
 
 def foto(raiz: Path) -> dict[str, tuple]:
