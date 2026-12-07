@@ -91,7 +91,6 @@ No recalcula nada: lee `main.sh datos`, el mismo JSON que produce el motor. Una 
 main.sh estado                    # el disco, qué liberaría cada entrada y los timers. Solo lee
 main.sh limpiar                   # simula: dice qué retiraría y cuánto liberaría
 main.sh limpiar --aplicar         # lo retira de verdad (pregunta, salvo con --si)
-main.sh limpiar --solo snaps      # solo esa entrada; así corre el timer del sistema
 main.sh avisar                    # mira el disco y avisa si está bajo el umbral
 main.sh instalar --aplicar        # pone los tres timers (el de snaps pide sudo)
 ```
@@ -106,13 +105,14 @@ main.sh instalar --aplicar        # pone los tres timers (el de snaps pide sudo)
 | `pichay-aviso.timer` | usuario | `CALENDARIO_AVISO` (cada media hora) | mira el espacio libre y avisa; solo lee |
 | `pichay-snaps.timer` | **sistema** (root) | `CALENDARIO_SNAPS` (semanal) | `/var/lib/snapd/snaps`, por el ayudante de `sbin/` |
 
-Ninguno es residente: el disco se llena en horas, así que no hay que estar despierto para verlo.
+Ninguno es residente: el disco se llena en horas, así que no hay que estar despierto para verlo. Y **un timer no
+corre por instalarlo**: espera a su calendario, que con `weekly` es hasta una semana. Para que actúe ya,
+`systemctl --user start pichay-limpiar.service` (el de snaps, con `sudo` y sin `--user`).
 
-**Los timers no son un programa aparte.** Cada unidad solo llama a `main.sh`; las plantillas viven en `systemd/` de
-este repo y las instala `main.sh instalar --aplicar`, que es también quien las retira. Si parecen otra cosa es
-porque systemd las guarda en `~/.config/systemd/user/`, fuera del repo —no hay otro sitio donde ponerlas—, pero no
-se editan ahí: se cambia `config.sh` y se vuelve a instalar. La ventana enseña cuáles están puestas, cuándo
-corrieron y cuántas veces se saltaron.
+**Los timers no son un programa aparte.** Cada unidad solo llama a `main.sh`; las plantillas viven en `systemd/` y
+las instala y retira `main.sh instalar --aplicar`. Si parecen otra cosa es porque systemd las guarda en
+`~/.config/systemd/user/`, el único sitio donde pueden estar, pero no se editan ahí: se cambia `config.sh` y se
+vuelve a instalar. La ventana enseña cuáles están puestas, cuándo corrieron y cuántas se saltaron.
 
 La de snaps es del sistema porque `/var/lib/snapd` no es de la carpeta de inicio. Esa es la única diferencia real
 entre «limpiar cachés» y «limpiar snaps»: el permiso, no el oficio. Por eso es una entrada más y no un programa
@@ -146,5 +146,5 @@ python3 ../core/archivos.py validar pichay && python3 ../core/suites.py validar
   depende de eso y sigue corriendo.
 - **La entrada `snaps` no se puede retirar desde el timer de usuario**: pide root. El informe la cuenta igual, para
   que `estado` diga lo que hay aunque hoy no se pueda tocar, y la retira `pichay-snaps.timer`.
-- **BleachBit decide sus rutas**, así que `NUNCA` no lo alcanza: lo prohibido va en `BLEACHBIT_EXCEPTO`. Y
-  `bleachbit --preview` **escribe** su `.ini` si no existe, así que no se le pregunta hasta que exista.
+- **BleachBit decide sus rutas**, así que `NUNCA` no lo alcanza: lo prohibido va en `BLEACHBIT_EXCEPTO`; y su
+  `--preview` **escribe** el `.ini` si no existe, así que no se le pregunta hasta que exista.

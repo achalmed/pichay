@@ -127,6 +127,10 @@ instalar_servicio() {
     sudo systemctl daemon-reload
     sudo systemctl enable --now "${UNIDAD_SNAPS}.timer"
     log_ok "instalado: ${UNIDAD_SNAPS}.timer (${CALENDARIO_SNAPS}) y el ayudante en ${AYUDANTE_SNAPS}."
+    # Un timer recién instalado NO corre al instalarse: espera a su calendario, y con «weekly» eso es hasta una
+    # semana. Quien acaba de instalarlo y no ve pasar nada piensa que falló, así que se dice y se da la orden.
+    log_info "el timer espera a su calendario (${CALENDARIO_SNAPS}): no corre por instalarlo."
+    log_info "para retirarlas ya: sudo systemctl start ${UNIDAD_SNAPS}.service"
     log_info "compruébalo con «systemctl --user list-timers» y «systemctl list-timers»; la salida, en journalctl."
     return 0
 }
