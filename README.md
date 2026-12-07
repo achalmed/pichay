@@ -70,8 +70,7 @@ Dos oficios hoy, dos más en camino:
 Tres pantallas, no más: **Resumen** —cuánto queda libre, las tres tareas con lo que de verdad hicieron y qué
 liberaría cada entrada—, **Mapa del espacio** y **Extensiones**.
 
-El Resumen responde de un golpe **«¿me queda disco y están corriendo las tareas?»**, que antes solo se sabía
-leyendo registros.
+El Resumen responde de un golpe **«¿me queda disco y están corriendo las tareas?»**.
 
 ![El mapa del espacio](docs/figuras/pichay-mapa.png)
 
@@ -121,7 +120,7 @@ aparte, y por eso existe `--solo`, para que la unidad de root corra solo la suya
 
 ## Qué se ajusta, y dónde
 
-Todo en `config.sh`, y después `main.sh instalar --aplicar`:
+Todo en `config.sh`; después, `main.sh instalar --aplicar`:
 
 - **`ENTRADAS`** — qué se retira: `id|tipo|ruta|dias|mb_min|opcion|qué es`. Los dos umbrales son por entrada, así
   una caché que se regenera en minutos se vacía entera y una con trabajo reciente solo pierde lo viejo.
@@ -134,14 +133,11 @@ Todo en `config.sh`, y después `main.sh instalar --aplicar`:
 ## Cómo se verifica
 
 ```bash
-tests/run.sh                                  # las pruebas
-bash -n main.sh && for f in lib/*.sh config.sh sbin/*; do bash -n "$f"; done
-main.sh estado                             # solo lee
-main.sh limpiar                            # simula
-main.sh instalar                           # simula: enseña las cinco unidades renderizadas
+tests/run.sh                                  # sintaxis, el contrato de datos y las pruebas
+main.sh estado && main.sh limpiar             # solo lee · simula
+main.sh instalar                              # simula: enseña las seis unidades renderizadas
 systemctl --user list-timers 'pichay-*' && systemctl list-timers 'pichay-*'
-python3 ../core/suites.py validar
-python3 ../core/archivos.py validar pichay
+python3 ../core/archivos.py validar pichay && python3 ../core/suites.py validar
 ```
 
 ## Límite honesto
@@ -150,6 +146,5 @@ python3 ../core/archivos.py validar pichay
   depende de eso y sigue corriendo.
 - **La entrada `snaps` no se puede retirar desde el timer de usuario**: pide root. El informe la cuenta igual, para
   que `estado` diga lo que hay aunque hoy no se pueda tocar, y la retira `pichay-snaps.timer`.
-- **BleachBit decide sus propias rutas**, así que `NUNCA` no lo alcanza: lo que se le prohíbe va en
-  `BLEACHBIT_EXCEPTO` y lo que no corre sin vigilancia, en `BLEACHBIT_A_MANO`. Y `bleachbit --preview` **escribe**
-  su `bleachbit.ini` si no existe, así que no se le pregunta hasta que exista; hay una prueba que lo vigila.
+- **BleachBit decide sus rutas**, así que `NUNCA` no lo alcanza: lo prohibido va en `BLEACHBIT_EXCEPTO`. Y
+  `bleachbit --preview` **escribe** su `.ini` si no existe, así que no se le pregunta hasta que exista.
