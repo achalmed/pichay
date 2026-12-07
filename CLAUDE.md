@@ -68,6 +68,8 @@ instaladas no se editan a mano; se regeneran).
 
 ## Trampas
 
+- **`sbin/pichay-snaps` duplica a propósito el `awk` de `lib/snaps.sh`** (es autónomo: root no ejecuta código de
+  una carpeta del usuario). Si se toca uno, se toca el otro; `test_las_dos_detecciones_coinciden` los vigila.
 - **`bytes_de()` existe dos veces en la historia**: la de `lib/entradas.sh` recibe una ruta y la de `snaps_viejos`
   recibía nombre y revisión. Al unir se renombró a `snaps_viejos_rutas()`, que devuelve **rutas** para entrar en el
   motor común; no reintroducir la otra forma.
@@ -78,7 +80,7 @@ instaladas no se editan a mano; se regeneran).
   verificar nada.
 - **`--solo` con un id inexistente sale 2 a propósito.** Si solo avisara, el timer saldría 0 sin haber limpiado:
   la forma perfecta de no enterarse de nada.
-- **El aviso usa `informe_silencioso`**, no `informe`: si no, el journal se llenaría con la tabla cada media hora.
+- **El aviso usa `informe_silencioso`**: si no, el journal se llenaría con la tabla cada media hora.
 - **La entrada `papelera` borra parejas**: cada `.trashinfo` arrastra lo que describe, y la antigüedad se mide en
   el `.trashinfo`, porque el `mtime` de lo tirado es el del archivo original.
 - **`bleachbit --preview` escribe `bleachbit.ini`** si no existe, igual que flatpak con su instalación. Por eso no

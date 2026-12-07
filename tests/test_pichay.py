@@ -301,3 +301,59 @@ class UmbralesYExclusiones(unittest.TestCase):
         })
         # reservó ~680 MB de bloques de verdad: se los lleva, que el disco es el motivo de este programa
         shutil.rmtree(casa, ignore_errors=True)
+
+
+class AyudanteRoot(unittest.TestCase):
+    """El ayudante de `sbin/` duplica a propósito la detección de `lib/snaps.sh`, y eso hay que vigilarlo.
+
+    Es autónomo porque root no debe ejecutar código de una carpeta del usuario, así que lleva su propio `awk`
+    en vez de cargar la librería. El precio es que las dos pueden divergir sin que nada falle: el programa
+    diría «616 MB en una revisión» y root borraría otra cosa, o ninguna. Esta prueba las enfrenta a la misma
+    entrada. No necesita snapd ni root: les da una salida de `snap list --all` escrita a mano.
+    """
+
+    SALIDA = (
+        "Name           Version  Rev   Tracking       Publisher   Notes\n"
+        "bare           1.0      5     latest/stable  canonical   base\n"
+        "core22         2026     1612  latest/stable  canonical   base\n"
+        "core22         2025     1500  latest/stable  canonical   base,disabled\n"
+        "firefox        140      5000  latest/stable  mozilla     -\n"
+        "firefox        139      4900  latest/stable  mozilla     disabled\n"
+        "gnome-46-2404  1.0      178   latest/stable  canonical   -\n"
+        "gnome-46-2404  1.0      177   latest/stable  canonical   disabled,base\n"
+    )
+    ESPERADO = ["core22 1500", "firefox 4900", "gnome-46-2404 177"]
+
+    def _awk_del_ayudante(self) -> str:
+        """El `awk` tal cual está escrito en sbin/pichay-snaps: se lee del archivo, no se copia aquí.
+
+        Copiarlo sería crear una tercera versión del mismo criterio, que es justo lo que esta prueba vigila.
+        """
+        texto = (PICHAY / "sbin" / "pichay-snaps").read_text(encoding="utf-8")
+        linea = next(l for l in texto.split("\n") if "snap list --all" in l and "awk" in l)
+        trozo = linea.split("awk", 1)[1]
+        return trozo[trozo.index("'") + 1:trozo.rindex("'")]        # el programa, entre sus comillas
+
+    def test_las_dos_detecciones_coinciden(self):
+        r = subprocess.run(["awk", self._awk_del_ayudante()], input=self.SALIDA,
+                           capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        del_ayudante = [l for l in r.stdout.split("\n") if l.strip()]
+
+        guion = f'source "{PICHAY}/lib/snaps.sh"; snaps_viejos -'
+        r = subprocess.run(["bash", "-c", guion], input=self.SALIDA, capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        del_programa = [l for l in r.stdout.split("\n") if l.strip()]
+
+        self.assertEqual(del_ayudante, self.ESPERADO, "el awk de sbin/pichay-snaps cambió de criterio")
+        self.assertEqual(del_programa, self.ESPERADO, "lib/snaps.sh cambió de criterio")
+        self.assertEqual(del_ayudante, del_programa, "el ayudante root y el programa ya no ven lo mismo")
+
+    def test_distingue_disabled_de_una_palabra_que_lo_contenga(self):
+        """«disabled» va en la columna Notes y puede ir acompañada; «xdisabledy» no cuenta."""
+        salida = ("Name  Version  Rev  Tracking  Publisher  Notes\n"
+                  "uno   1        10   latest    x          notdisabledhere\n"
+                  "dos   1        20   latest    x          base,disabled\n")
+        guion = f'source "{PICHAY}/lib/snaps.sh"; snaps_viejos -'
+        r = subprocess.run(["bash", "-c", guion], input=salida, capture_output=True, text=True, timeout=30)
+        self.assertEqual(r.stdout.split(), ["dos", "20"], r.stdout + r.stderr)
