@@ -144,3 +144,52 @@ class Qullqa(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BleachBit(unittest.TestCase):
+    """Las dos trampas de BleachBit, que vienen heredadas de script_limpiar_caches."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="qullqa-bleach-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def test_no_se_le_pregunta_sin_su_ini(self):
+        """`bleachbit --preview` no borra nada, pero CREA su bleachbit.ini si no existe.
+
+        Es la misma trampa que flatpak con su instalación: una simulación no debe escribir. Por eso la
+        entrada exige que el .ini ya esté. Con un HOME temporal no está, así que la entrada se salta.
+        """
+        casa = self.tmp / "casa"
+        (casa / ".config").mkdir(parents=True)
+        guion = (f'source "{QULLQA}/config.sh"; source "{QULLQA}/lib/logger.sh"; '
+                 f'source "{QULLQA}/lib/entradas.sh"; '
+                 'bleachbit_disponible && echo DISPONIBLE || echo NO_DISPONIBLE')
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "LOG_FILE"))}
+        env.update({"HOME": str(casa), "DOCS_ROOT": str(RAIZ_REAL), "LC_ALL": "C.UTF-8", "NO_COLOR": "1"})
+        r = subprocess.run(["bash", "-c", guion], env=env, capture_output=True, text=True, timeout=60)
+        self.assertIn("NO_DISPONIBLE", r.stdout, r.stdout + r.stderr)
+        self.assertFalse((casa / ".config" / "bleachbit").exists(), "se le preguntó y escribió su .ini")
+
+    def test_convierte_sus_unidades_a_bytes(self):
+        """Sus cifras llegan con la unidad en el texto: decimales por omisión, IEC si se configuran."""
+        casos = [("552.5MB", 552_500_000), ("1.5GiB", 1_610_612_736), ("4.1kB", 4_100), ("0B", 0)]
+        for tamano, esperado in casos:
+            with self.subTest(tamano=tamano):
+                casa = self.tmp / f"casa-{tamano}"
+                (casa / ".config" / "bleachbit").mkdir(parents=True)
+                (casa / ".config" / "bleachbit" / "bleachbit.ini").write_text("[bleachbit]\n", encoding="utf-8")
+                falso = self.tmp / f"bin-{tamano}"
+                falso.mkdir()
+                (falso / "bleachbit").write_text(
+                    "#!/bin/sh\n"
+                    f'echo "Disk space to be recovered: {tamano}"\n'
+                    'echo "Files to be deleted: 3041"\n', encoding="utf-8")
+                (falso / "bleachbit").chmod(0o755)
+                guion = (f'source "{QULLQA}/config.sh"; source "{QULLQA}/lib/logger.sh"; '
+                         f'source "{QULLQA}/lib/entradas.sh"; bleachbit_cifras thumbnails.cache')
+                env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "LOG_FILE"))}
+                env.update({"HOME": str(casa), "DOCS_ROOT": str(RAIZ_REAL),
+                            "PATH": f"{falso}:{env['PATH']}", "LC_ALL": "C.UTF-8"})
+                r = subprocess.run(["bash", "-c", guion], env=env, capture_output=True, text=True, timeout=60)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(r.stdout.split(), [str(esperado), "3041"], r.stdout + r.stderr)
