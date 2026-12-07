@@ -8,6 +8,7 @@ preferencias del autor: configuración y caché van a una carpeta temporal.
 
 import argparse
 import os
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -29,6 +30,16 @@ def main() -> int:
     tmp = tempfile.mkdtemp(prefix="pichay-captura-")
     os.environ.update(XDG_CONFIG_HOME=f"{tmp}/config", XDG_CACHE_HOME=f"{tmp}/cache",
                       XDG_DATA_HOME=f"{tmp}/data")
+    # ...pero las unidades de systemd sí se copian al config temporal: si no, la captura enseña
+    # «no está instalada» en las tres y documenta una falsa alarma. Solo se copian los archivos; no
+    # se arranca nada ni se toca el systemd de verdad.
+    reales = Path(os.path.expanduser("~/.config/systemd/user"))
+    destino = Path(tmp) / "config" / "systemd" / "user"
+    if reales.is_dir():
+        destino.mkdir(parents=True, exist_ok=True)
+        for u in reales.glob("pichay-*"):
+            if u.is_file():
+                shutil.copy2(u, destino / u.name)
     if args.esquema:
         os.environ["KDE_COLOR_SCHEME_PATH"] = str(Path(args.esquema).expanduser())
 
