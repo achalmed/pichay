@@ -26,26 +26,25 @@ este archivo. Léase antes: `estado.md` y `README.md`.
   distinta urgencia. No se rediscute.
 - **Una sola puerta por cosa.** Un logger, un `cli.sh`, un `validator.sh`, un `servicio.sh`, un `config`. Si hace
   falta repetir una función, se generaliza la que hay (normativa 3.12: nunca dos puertas al mismo código).
-- **Todo simula salvo `--aplicar`** (regla 3 del workspace). Los subcomandos que solo leen lo rechazan
-  explícitamente en `parse_args`, para que una orden de más no engañe.
-- **Nada de respaldos de un paso.** El autor los rechaza expresamente: «para eso uso git». Si algo necesita marcha
-  atrás, es git o la papelera del escritorio, nunca una carpeta `UNDO.sh` ni una cuarentena.
+- **Todo simula salvo `--aplicar`** (regla 3): los que solo leen lo rechazan en `parse_args`.
+- **Nada de respaldos de un paso**: el autor los rechaza («para eso uso git»). La marcha atrás es git o la
+  papelera del escritorio, nunca una carpeta `UNDO.sh` ni una cuarentena.
 - **`NUNCA` es la red de seguridad, y se amplía antes de ampliar `ENTRADAS`.** El guardia de `lib/entradas.sh` mira
   en los dos sentidos: refusa borrar lo que esté dentro de una carpeta protegida y lo que contenga una. Lo sensible
   y `$RESPALDOS_DIR` están ahí: se miran por nombre, nunca por contenido (regla 8 del raíz).
 - **Rutas solo por `core/env.sh`**, que `config.sh` carga subiendo carpetas. Las unidades de usuario usan `%h`
   (N 5.1, 5.3); las del sistema no lo tienen, y por eso el ayudante de snaps se **copia** a `AYUDANTE_SNAPS`.
-- **Los dos ámbitos no se mezclan.** `pichay-limpiar` corre como tú y toca la carpeta de inicio;
-  `pichay-snaps` corre como root y toca `/var`. La unidad de root usa `--solo snaps` justamente para no resolver
-  rutas de usuario siendo root (si no, `DIR_CACHE` sería la de `/root`).
+- **Los dos ámbitos no se mezclan**: `pichay-limpiar` corre como tú sobre la carpeta de inicio y `pichay-snaps`
+  como root sobre `/var`. La de root usa `--solo snaps` para no resolver rutas de usuario siendo root (si no,
+  `DIR_CACHE` sería la de `/root`).
 - **La ventana no calcula: lee.** `studio/` muestra lo que `main.sh datos` emite en JSON con versión. Es la
   excepción declarada al «los servicios portan, no envuelven», y tiene su porqué: el motor es Bash y no se puede
   importar, así que la alternativa era duplicar en Python la parte que decide qué se borra, justo la duplicación
   que este repo nació para borrar. **Una implementación, dos presentaciones.** Si cambia la forma del JSON, sube
   `version` en `lib/datos.sh` **y** `VERSION_CONTRATO` en `studio/pichay_app/services/motor.py`: antes decir que
   no se entiende que adivinar. La ventana **no es otra suite**: este repo es un solo programa.
-- **La ventana corre con `/usr/bin/python3`** (el Qt del sistema, con Kirigami); el PySide6 de conda no sirve.
-  Python no construye interfaz y QML no ejecuta procesos; lo largo va por `gui_comun.tareas`. Cero colores propios.
+- **La ventana corre con `/usr/bin/python3`** (el Qt del sistema); el PySide6 de conda no sirve. Python no
+  construye interfaz, QML no ejecuta procesos, lo largo va por `gui_comun.tareas` y cero colores propios.
 - **Ningún timer es residente.** Si alguna vez hace falta vigilar algo que cambia en segundos, eso es señal de que
   pertenece a otro programa, no de que este deba quedarse despierto.
 
@@ -78,8 +77,7 @@ instaladas no se editan a mano; se regeneran).
 - **Las pruebas son `unittest`, no `pytest`.** A propósito: `tests/run.sh` usa pytest si está y cae a unittest si
   no. El 2026-12-07 una migración de conda dejó la máquina sin pytest en ningún intérprete, y eso no debe impedir
   verificar nada.
-- **`--solo` con un id inexistente sale 2 a propósito.** Si solo avisara, el timer saldría 0 sin haber limpiado:
-  la forma perfecta de no enterarse de nada.
+- **`--solo` con un id inexistente sale 2 a propósito**: si solo avisara, el timer saldría 0 sin haber limpiado.
 - **El aviso usa `informe_silencioso`**: si no, el journal se llenaría con la tabla cada media hora.
 - **La entrada `papelera` borra parejas**: cada `.trashinfo` arrastra lo que describe, y la antigüedad se mide en
   el `.trashinfo`, porque el `mtime` de lo tirado es el del archivo original.
