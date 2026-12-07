@@ -1,0 +1,12 @@
+# qullqa-limpiar.timer.in — plantilla; la renderiza «qullqa instalar». El calendario, en config/qullqa.conf.
+[Unit]
+Description=Qullqa, espacio: retira cada cierto tiempo las cachés que vuelven a crecer
+
+[Timer]
+OnCalendar=@CALENDARIO_LIMPIAR@
+RandomizedDelaySec=@RETRASO_AZAR_LIMPIAR@
+# Persistent (N 5.3): si el equipo estaba apagado a la hora, corre al encenderlo.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

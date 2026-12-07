@@ -1,0 +1,14 @@
+# qullqa-snaps.service.in — plantilla; la renderiza «qullqa instalar». La unidad instalada no se edita.
+# Del SISTEMA: /var/lib/snapd/snaps no es de la carpeta de inicio y pide root. Por eso llama al
+# ayudante copiado en @AYUDANTE_SNAPS@ y no al programa, que resuelve rutas de usuario.
+[Unit]
+Description=Qullqa, espacio: retira las revisiones viejas (deshabilitadas) de los snaps
+Wants=snapd.service
+After=snapd.service
+
+[Service]
+Type=oneshot
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+ExecStart=@AYUDANTE_SNAPS@
+Nice=10
+IOSchedulingClass=idle

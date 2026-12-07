@@ -1,0 +1,19 @@
+# qullqa-vigia.service.in — plantilla; la renderiza «qullqa instalar». La unidad instalada no se edita.
+# Residente: la RAM se llena en segundos. De paso mira el disco cada INTERVALO_DISCO s, que antes
+# pedía un timer aparte (limpiar-caches-aviso.timer, retirado al unificar el 2026-12-07).
+[Unit]
+Description=Qullqa, vigía: avisa desde @UMBRAL_RAM@% de RAM usada y bajo @UMBRAL_LIBRE_GB@ GB libres
+Documentation=file://@QULLQA@/README.md
+After=graphical-session.target pipewire-pulse.service
+PartOf=graphical-session.target
+
+[Service]
+# PATH mínimo (N 5.3): el programa es Bash y solo usa binarios del sistema.
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+# %h es la carpeta de inicio: la unidad no lleva ninguna ruta literal (N 5.1 y 5.3).
+ExecStart=/usr/bin/bash @QULLQA@/bin/qullqa vigilar
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

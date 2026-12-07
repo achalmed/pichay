@@ -1,0 +1,11 @@
+# qullqa-snaps.timer.in — plantilla; la renderiza «qullqa instalar». El calendario, en config/qullqa.conf.
+[Unit]
+Description=Qullqa, espacio: retira cada cierto tiempo las revisiones viejas de los snaps
+
+[Timer]
+OnCalendar=@CALENDARIO_SNAPS@
+RandomizedDelaySec=@RETRASO_AZAR_SNAPS@
+Persistent=true
+
+[Install]
+WantedBy=timers.target
