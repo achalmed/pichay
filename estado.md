@@ -30,7 +30,19 @@ nada en curso.
   la copia en la nube, el manifiesto de sumas, `git fsck` con bundles y la integridad de las bases SQLite, con sus
   seis timers. Es el paso que faltaba del plan aprobado por el autor; se hizo primero la limpieza porque otra
   sesión estaba trabajando dentro de `meta/respaldos` y mover eso a la vez habría chocado. La propuesta, con cómo
-  migran los seis timers sin que ninguno deje de correr, está escrita y aprobada.
+  migran los seis timers sin que ninguno deje de correr, está escrita y aprobada. Tres restricciones del terreno
+  que esa sesión verificó y pasó el 2026-12-07, y que el diseño tiene que respetar:
+    1. **La sede no se reordena sin decir cómo migra cada escritor.** Sus nueve entradas no son restos: varias son
+       rutas que escriben herramientas vivas. `biblioteca/` es la puerta de escritura de biblioteca-studio
+       (`lib/escribir.sh:53`, que sale 75 «ocupada» si no está) y `cliente/` lo escriben los timers
+       `respaldo-qillqa` y `respaldo-openproject`. Renombrar cualquiera es un cambio estructural propio.
+    2. **`git-bundles/` no se toca sin plan.** Para `despacho`, `meta`, `personal`, `core`, `huella-studio` y
+       `herramientas-personales`, que no tienen remoto, ese bundle es su **única** copia fuera del disco interno.
+       Y los documentos del despacho ni siquiera están confirmados en git (pendiente con límite al 2026-12-21 en
+       `meta/estado.md`), así que ahí el espejo es lo único que hay.
+    3. **El doctor lee la sede por tres constantes** de `meta/doctor/config.py`: `COPIAS_RAICES`, `COPIA_HOME` y
+       `REGISTRO_RESPALDOS`. Mover el registro obliga a tocarlas, y por eso la propuesta recomienda dejarlo en
+       `meta/respaldos/registro` en el primer paso.
 - 2026-12-07 · **La ventana** (dueño: director): QML + Kirigami sobre `gui_comun`, como `filesystem-studio`. Una
   sola pantalla: qué copia está al día, si el SSD está montado, qué hizo cada timer, qué hay en la papelera y
   cuándo rota, qué repos no tienen remoto y qué carpetas del home no cubre ningún respaldo.
