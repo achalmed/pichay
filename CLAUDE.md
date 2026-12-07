@@ -80,8 +80,8 @@ instaladas no se editan a mano; se regeneran).
 - **`--solo` con un id inexistente sale 2 a propósito.** Si solo avisara, el timer saldría 0 sin haber limpiado:
   la forma perfecta de no enterarse de nada.
 - **El aviso usa `informe_silencioso`**, no `informe`: si no, el journal se llenaría con la tabla cada media hora.
-- **La entrada `papelera` borra parejas.** Cada `.trashinfo` arrastra el archivo que describe; la antigüedad se mide
-  en el `.trashinfo`, no en lo tirado, porque el `mtime` de lo tirado es el del original.
+- **La entrada `papelera` borra parejas**: cada `.trashinfo` arrastra lo que describe, y la antigüedad se mide en
+  el `.trashinfo`, porque el `mtime` de lo tirado es el del archivo original.
 - **`bleachbit --preview` escribe `bleachbit.ini`** si no existe, igual que flatpak con su instalación. Por eso no
   se le pregunta sin ese archivo.
 
