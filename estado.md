@@ -37,11 +37,20 @@ nada en curso.
 
 ## Por hacer
 
-- 2026-12-07 · **Quitar el mapa de `filesystem-studio`** (dueño: director): allí siguen el instrumento «Mapa», sus
-  vistas y `services/analisis.py`, ahora duplicados con los de aquí. Mientras no se retiren, los dos repos miden el
-  espacio y la frontera está escrita pero no aplicada. Es cambio estructural en un repo público: va con su etiqueta,
-  y después hay que comprobar que su ventana abre, que sus pruebas pasan y que el hub sigue enlazando el tema con
-  `script_hardlinks-creator`.
+- 2026-12-07 · **Quitar el mapa de `filesystem-studio`** (dueño: autor, porque hay que decidir algo antes): allí
+  siguen el instrumento «Mapa», sus vistas y `services/analisis.py`, ahora duplicados con los de aquí. Mientras no
+  se retiren, los dos repos miden el espacio y la frontera está escrita pero no aplicada.
+  **El obstáculo, medido:** `analisis.py` no alimenta allí solo al mapa. Su escaneo llena también la vista de
+  enlaces simbólicos (`laboratorio.py:150`) y el informe de auditoría (`_texto_informe`, que lee tamaños,
+  categorías, `ahorro_hardlinks`, `simbolicos` e `ilegibles` del mismo árbol). Las dos cosas **se quedan** allí por
+  la frontera que fijó el autor, así que borrar el análisis rompería dos instrumentos de laboratorio.
+  Tres salidas, y la elección es del autor porque las tres cuestan algo distinto:
+    1. **Quitar solo las vistas** (anillos, treemap, extensiones) y dejar allí el escaneo. Barato y no rompe nada,
+       pero `analisis.py` queda duplicado en los dos repos, que es justo lo que este repo nació para no hacer.
+    2. **Llevar `analisis.py` a `core/py-common`** y que los dos lo importen. Es lo correcto —mide árboles de
+       archivos y no sabe nada de ningún proyecto: solo biblioteca estándar— pero toca un tercer repo, de otro dueño.
+    3. **Dejarlo como está** y asumir la duplicación con una nota en los dos README.
+  Mi recomendación es la 2; la 1 como paso intermedio si hoy no se puede tocar `core`.
 - 2026-12-07 · **Remoto público** (dueño: autor): nace privado y sin remoto, como se acordó; el remoto llega cuando
   la ventana funcione y el README lleve capturas sin rutas reales. El `LICENSE` (MIT) ya está desde el primer día.
 
