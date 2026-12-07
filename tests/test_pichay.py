@@ -14,8 +14,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-QULLQA = Path(__file__).resolve().parents[1]
-RAIZ_REAL = QULLQA.parent
+PICHAY = Path(__file__).resolve().parents[1]
+RAIZ_REAL = PICHAY.parent
 
 
 def foto(raiz: Path) -> dict[str, tuple]:
@@ -58,7 +58,7 @@ class Qullqa(unittest.TestCase):
             "LANG": "C.UTF-8",
             "NO_COLOR": "1",
         }
-        return subprocess.run(["bash", str(QULLQA / "main.sh"), *args],
+        return subprocess.run(["bash", str(PICHAY / "main.sh"), *args],
                               capture_output=True, text=True, env=env, timeout=240)
 
     # --- que simule de verdad ------------------------------------------------
@@ -112,9 +112,9 @@ class Qullqa(unittest.TestCase):
         """El guardia debe refusar lo que está dentro de una carpeta protegida y lo que contiene una."""
         guion = f"""
         set -euo pipefail
-        source "{QULLQA}/config.sh"
-        source "{QULLQA}/lib/logger.sh"
-        source "{QULLQA}/lib/entradas.sh"
+        source "{PICHAY}/config.sh"
+        source "{PICHAY}/lib/logger.sh"
+        source "{PICHAY}/lib/entradas.sh"
         NUNCA=("$HOME/protegida")
         protegida "$HOME/protegida/dentro" && echo DENTRO_OK
         protegida "$HOME"                  && echo CONTIENE_OK
@@ -137,7 +137,7 @@ class Qullqa(unittest.TestCase):
             "firefox   140      5000  latest    mozilla    -\n"
             "firefox   139      4900  latest    mozilla    disabled\n"
         )
-        guion = f'source "{QULLQA}/lib/snaps.sh"; snaps_viejos -'
+        guion = f'source "{PICHAY}/lib/snaps.sh"; snaps_viejos -'
         r = subprocess.run(["bash", "-c", guion], input=salida, capture_output=True, text=True, timeout=60)
         self.assertEqual(r.stdout.split(), ["core22", "1500", "firefox", "4900"], r.stdout + r.stderr)
 
@@ -161,8 +161,8 @@ class BleachBit(unittest.TestCase):
         """
         casa = self.tmp / "casa"
         (casa / ".config").mkdir(parents=True)
-        guion = (f'source "{QULLQA}/config.sh"; source "{QULLQA}/lib/logger.sh"; '
-                 f'source "{QULLQA}/lib/entradas.sh"; '
+        guion = (f'source "{PICHAY}/config.sh"; source "{PICHAY}/lib/logger.sh"; '
+                 f'source "{PICHAY}/lib/entradas.sh"; '
                  'bleachbit_disponible && echo DISPONIBLE || echo NO_DISPONIBLE')
         env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "LOG_FILE"))}
         env.update({"HOME": str(casa), "DOCS_ROOT": str(RAIZ_REAL), "LC_ALL": "C.UTF-8", "NO_COLOR": "1"})
@@ -185,8 +185,8 @@ class BleachBit(unittest.TestCase):
                     f'echo "Disk space to be recovered: {tamano}"\n'
                     'echo "Files to be deleted: 3041"\n', encoding="utf-8")
                 (falso / "bleachbit").chmod(0o755)
-                guion = (f'source "{QULLQA}/config.sh"; source "{QULLQA}/lib/logger.sh"; '
-                         f'source "{QULLQA}/lib/entradas.sh"; bleachbit_cifras thumbnails.cache')
+                guion = (f'source "{PICHAY}/config.sh"; source "{PICHAY}/lib/logger.sh"; '
+                         f'source "{PICHAY}/lib/entradas.sh"; bleachbit_cifras thumbnails.cache')
                 env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "LOG_FILE"))}
                 env.update({"HOME": str(casa), "DOCS_ROOT": str(RAIZ_REAL),
                             "PATH": f"{falso}:{env['PATH']}", "LC_ALL": "C.UTF-8"})
@@ -259,7 +259,7 @@ class UmbralesYExclusiones(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "LOG_FILE"))}
         env.update({"HOME": str(casa), "TERM": "dumb", "NO_COLOR": "1", "LC_ALL": "C.UTF-8",
                     "PYTHONDONTWRITEBYTECODE": "1"})
-        main = str(QULLQA / "main.sh")
+        main = str(PICHAY / "main.sh")
 
         antes = foto(casa)
         simulada = subprocess.run(["bash", main, "limpiar"], env=env, capture_output=True, text=True, timeout=240)
