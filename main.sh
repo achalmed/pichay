@@ -1,32 +1,22 @@
 #!/usr/bin/env bash
-# =============================================================================
-#  bin/qullqa — Qullqa: el cuidado del disco
-# =============================================================================
+#  main.sh — Qullqa: el cuidado del disco
 #
-#  Punto de entrada único. Su rol es orquestar los módulos de lib/:
-#    1. Cargar configuración y módulos
-#    2. Parsear argumentos CLI
-#    3. Inicializar logger
-#    4. Validar lo que el subcomando necesita
-#    5. Ejecutarlo
+#  Punto de entrada único: carga la configuración y los módulos de lib/, parsea los argumentos,
+#  inicializa el logger, valida lo que el subcomando necesita y lo ejecuta. La lógica vive en lib/.
+#  Todo simula salvo --aplicar.
 #
-#  La lógica vive en lib/. Todo simula salvo --aplicar.
-#
-#  Oficios (2026-12-07): «espacio» (qué retirar) y «vigía» (qué mirar y avisar).
-#  Vienen de script_limpiar_caches, script_snaps_viejos y script_alerta_ram, que
-#  hacían lo mismo por separado. En la fase siguiente entran «copia» e
-#  «integridad», hoy en meta/respaldos.
-# =============================================================================
-
+#  Oficios (2026-12-07): «espacio» (qué retirar) y «vigía» (qué mirar y avisar). Vienen de
+#  script_limpiar_caches, script_snaps_viejos y script_alerta_ram, que hacían lo mismo por separado.
+#  En la fase siguiente entran «copia» e «integridad», hoy en meta/respaldos.
 set -euo pipefail
 
 # --- Raíz del programa (funciona desde cualquier CWD y desde un enlace) ----
 # readlink -f: llamado desde ~/.local/bin/qullqa, el programa está donde apunta el enlace.
-QULLQA_DIR="$(cd "$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")" && pwd)"
+QULLQA_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 SCRIPT_DIR="$QULLQA_DIR"          # lo que lib/servicio.sh escribe en las unidades
 
 # --- Cargar configuración y módulos en orden de dependencia ----------------
-source "${QULLQA_DIR}/config/qullqa.conf"
+source "${QULLQA_DIR}/config.sh"
 source "${QULLQA_DIR}/lib/logger.sh"
 source "${QULLQA_DIR}/lib/entradas.sh"
 source "${QULLQA_DIR}/lib/snaps.sh"

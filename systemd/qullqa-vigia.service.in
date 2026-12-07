@@ -11,7 +11,7 @@ PartOf=graphical-session.target
 # PATH mínimo (N 5.3): el programa es Bash y solo usa binarios del sistema.
 Environment="PATH=/usr/local/bin:/usr/bin:/bin"
 # %h es la carpeta de inicio: la unidad no lleva ninguna ruta literal (N 5.1 y 5.3).
-ExecStart=/usr/bin/bash @QULLQA@/bin/qullqa vigilar
+ExecStart=/usr/bin/bash @QULLQA@/main.sh vigilar
 Restart=on-failure
 RestartSec=10
 

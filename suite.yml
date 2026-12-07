@@ -8,16 +8,16 @@ escribe_en:
 - sistema
 simula_por_defecto: true
 comandos:
-- bin/qullqa estado
-- bin/qullqa limpiar
-- bin/qullqa limpiar --aplicar
-- bin/qullqa vigilar
-- bin/qullqa instalar --aplicar
-- bin/qullqa desinstalar --aplicar
+- main.sh estado
+- main.sh limpiar
+- main.sh limpiar --aplicar
+- main.sh vigilar
+- main.sh instalar --aplicar
+- main.sh desinstalar --aplicar
 estado: activo
 interfaz: cli
 creado: 2026-12-07
-entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps, /proc/meminfo y df de $HOME; qué se retira y qué no, en config/qullqa.conf
+entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps, /proc/meminfo y df de $HOME; qué se retira y qué no, en config.sh
 depende_de:
 - core/env.sh
 - core/shell-lib/logger.sh

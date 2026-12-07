@@ -12,13 +12,13 @@
 validate_entradas() {
     local entrada id tipo ruta dias mb_min opcion resto falta=0
     if [ "${#ENTRADAS[@]}" -eq 0 ]; then
-        log_error "ENTRADAS está vacía en config/qullqa.conf: no hay nada que limpiar."
+        log_error "ENTRADAS está vacía en config.sh: no hay nada que limpiar."
         exit 5
     fi
     for entrada in "${ENTRADAS[@]}"; do
         IFS='|' read -r id tipo ruta dias mb_min opcion resto <<<"$entrada"
         if [ -z "$id" ] || [ -z "$tipo" ] || [ -z "$ruta" ] || [ -z "$resto" ]; then
-            log_error "entrada mal escrita en config/qullqa.conf (se esperan siete campos): ${entrada}"
+            log_error "entrada mal escrita en config.sh (se esperan siete campos): ${entrada}"
             falta=1; continue
         fi
         case "$tipo" in
@@ -29,7 +29,7 @@ validate_entradas() {
         case "$mb_min" in ''|*[!0-9]*) log_error "«mb_min» no es un número en la entrada ${id}: ${mb_min}"; falta=1 ;; esac
         # flatpak y bleachbit no llevan ruta: la suya la decide la herramienta (ver BLEACHBIT_EXCEPTO)
         if [ "$tipo" != flatpak ] && [ "$tipo" != bleachbit ] && protegida "$ruta"; then
-            log_error "la entrada ${id} apunta a ${ruta}, que la lista NUNCA de config/qullqa.conf protege (${NUNCA_MOTIVO})."
+            log_error "la entrada ${id} apunta a ${ruta}, que la lista NUNCA de config.sh protege (${NUNCA_MOTIVO})."
             falta=1
         fi
     done
@@ -42,7 +42,7 @@ validate_entradas() {
 validate_niveles() {
     local nivel desde sonido ultimo falta=0
     if [ "${#NIVELES_DISCO[@]}" -eq 0 ]; then
-        log_error "NIVELES_DISCO está vacía en config/qullqa.conf: el aviso no tendría umbral."
+        log_error "NIVELES_DISCO está vacía en config.sh: el aviso no tendría umbral."
         exit 5
     fi
     ultimo="${NIVELES_DISCO[$(( ${#NIVELES_DISCO[@]} - 1 ))]}"
@@ -59,7 +59,7 @@ validate_niveles() {
     done
     # lo mismo para la RAM: el último nivel debe empezar en UMBRAL_RAM
     if [ "${#NIVELES_RAM[@]}" -eq 0 ]; then
-        log_error "NIVELES_RAM está vacía en config/qullqa.conf: el aviso no tendría umbral."
+        log_error "NIVELES_RAM está vacía en config.sh: el aviso no tendría umbral."
         exit 5
     fi
     ultimo="${NIVELES_RAM[$(( ${#NIVELES_RAM[@]} - 1 ))]}"

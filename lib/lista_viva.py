@@ -22,7 +22,7 @@ from PyQt6.QtGui import QColor, QFont, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (QApplication, QHBoxLayout, QHeaderView, QLabel, QProgressBar, QPushButton,
                              QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
-# Colores por nivel (mismo criterio que NIVELES_RAM de config/qullqa.conf: aviso desde --umbral, lista desde --cierre).
+# Colores por nivel (mismo criterio que NIVELES_RAM de config.sh: aviso desde --umbral, lista desde --cierre).
 COLOR_NORMAL = "#2e9e5b"
 COLOR_AVISO = "#e08a00"
 COLOR_CRITICO = "#d83b3b"

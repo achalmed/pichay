@@ -5,10 +5,10 @@ AQUI="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 cd "$AQUI"
 
 echo "── sintaxis ──"
-bash -n bin/qullqa
-for f in lib/*.sh config/qullqa.conf sbin/qullqa-snaps; do bash -n "$f"; done
+bash -n main.sh
+for f in lib/*.sh config.sh sbin/qullqa-snaps; do bash -n "$f"; done
 /usr/bin/python3 -m py_compile lib/lista_viva.py tests/test_qullqa.py
-echo "  ok: $(ls lib/*.sh config/qullqa.conf sbin/qullqa-snaps bin/qullqa | wc -l) archivos de Bash y 2 de Python"
+echo "  ok: $(ls lib/*.sh config.sh sbin/qullqa-snaps main.sh | wc -l) archivos de Bash y 2 de Python"
 
 echo "── unidades: que las plantillas no lleven la carpeta de inicio literal (N 5.1, 5.3) ──"
 if grep -rn "$HOME" systemd/*.in 2>/dev/null; then

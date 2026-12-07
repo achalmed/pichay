@@ -24,7 +24,7 @@ este archivo. Léase antes: `estado.md` y `README.md`.
   en los dos sentidos: refusa borrar lo que esté dentro de una carpeta protegida y lo que contenga una. Lo sensible
   (diario, personal, despacho, registro docente, herramientas personales, huella) y `$RESPALDOS_DIR` están ahí: se
   miran por nombre, nunca por contenido (regla 8 del raíz).
-- **Rutas solo por `core/env.sh`.** `config/qullqa.conf` lo carga subiendo carpetas. Ninguna unidad lleva la carpeta
+- **Rutas solo por `core/env.sh`.** `config.sh` lo carga subiendo carpetas. Ninguna unidad lleva la carpeta
   de inicio literal: las de usuario usan `%h` (N 5.1, 5.3). Las del sistema no tienen `%h`, y por eso el ayudante
   de snaps se **copia** a `AYUDANTE_SNAPS`, fuera del repo.
 - **Los dos ámbitos no se mezclan.** `qullqa-limpiar` corre como tú y toca la carpeta de inicio;
@@ -36,17 +36,17 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 ```bash
 # desde ~/Documents/qullqa
 tests/run.sh
-bash -n bin/qullqa; for f in lib/*.sh config/qullqa.conf sbin/*; do bash -n "$f"; done
+bash -n main.sh; for f in lib/*.sh config.sh sbin/*; do bash -n "$f"; done
 /usr/bin/python3 -m py_compile lib/lista_viva.py
-bin/qullqa estado          # solo lee
-bin/qullqa limpiar         # simula
-bin/qullqa instalar        # simula: imprime las cinco unidades ya renderizadas
+main.sh estado          # solo lee
+main.sh limpiar         # simula
+main.sh instalar        # simula: imprime las cinco unidades ya renderizadas
 systemctl --user list-timers 'qullqa-*'; systemctl list-timers 'qullqa-*'
 python3 ../core/suites.py validar
 python3 ../core/archivos.py validar qullqa
 ```
 
-Tras tocar `config/qullqa.conf` o una plantilla de `systemd/`: `bin/qullqa instalar --aplicar` (las unidades
+Tras tocar `config.sh` o una plantilla de `systemd/`: `main.sh instalar --aplicar` (las unidades
 instaladas no se editan a mano; se regeneran).
 
 ## Trampas
@@ -69,10 +69,10 @@ instaladas no se editan a mano; se regeneran).
 
 | hoy | antes, en `scripts-linux` |
 |---|---|
-| `bin/qullqa`, `lib/{cli,logger,validator,servicio,entradas}.sh` | `script_limpiar_caches` |
+| `main.sh`, `lib/{cli,logger,validator,servicio,entradas}.sh` | `script_limpiar_caches` |
 | `lib/snaps.sh`, `sbin/qullqa-snaps` | `script_snaps_viejos` |
 | `lib/{vigia_ram,memoria,ventana,cierre,lista_viva.py}`, `kwin/` | `script_alerta_ram` |
-| `lib/vigia.sh` | la mitad común de `limpiar_caches/lib/aviso.sh` y `alerta_ram/lib/alerta.sh` |
+| `lib/vigia.sh` | la mitad común del aviso de disco de la primera y de la alerta de la tercera |
 
 La historia de las tres está en este repo (`git log --follow`): entraron con `git subtree split`, así que la cadena
 de custodia se conserva (N 10.11). La etiqueta del corte, en `scripts-linux`: `antes-unificar-qullqa-2026-12-07`.

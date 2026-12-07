@@ -2,7 +2,7 @@
 tipo: readme
 estado: activo
 ---
-# Qullqa — el cuidado del disco
+# qullqa/ — el cuidado del disco: qué lo llena, qué lo vigila y (pronto) las copias
 
 *Qullqa* es el depósito donde el Tawantinsuyu guardaba el abasto para los años malos. Este programa hace lo mismo
 con el disco de la máquina: **retira lo que lo llena**, **vigila lo que queda** y, desde la fase siguiente, **guarda
@@ -11,7 +11,7 @@ las copias**.
 Nace el 2026-12-07 de unir tres suites de `scripts-linux` que hacían el mismo oficio por separado
 (`script_limpiar_caches`, `script_snaps_viejos` y `script_alerta_ram`); las tres entraron con su historia.
 
-## Para qué
+## Qué es
 
 Dos oficios hoy, dos más en camino:
 
@@ -25,16 +25,16 @@ Dos oficios hoy, dos más en camino:
 ## Uso
 
 ```bash
-bin/qullqa estado                    # disco, RAM, qué liberaría cada entrada y las unidades. Solo lee
-bin/qullqa limpiar                   # simula: dice qué retiraría y cuánto liberaría
-bin/qullqa limpiar --aplicar         # lo retira de verdad (pregunta, salvo con --si)
-bin/qullqa limpiar --solo snaps      # solo esa entrada; así corre la unidad del sistema
-bin/qullqa avisar                    # mira el disco una vez y avisa si está bajo el umbral
-bin/qullqa probar                    # lanza un aviso de cada nivel, para oírlos y verlos
-bin/qullqa apps                      # tus apps abiertas y la RAM de cada una
-bin/qullqa cerrar                    # abre la lista para cerrar apps
-bin/qullqa instalar --aplicar        # pone las tres unidades (la de snaps pide sudo)
-bin/qullqa desinstalar --aplicar
+main.sh estado                    # disco, RAM, qué liberaría cada entrada y las unidades. Solo lee
+main.sh limpiar                   # simula: dice qué retiraría y cuánto liberaría
+main.sh limpiar --aplicar         # lo retira de verdad (pregunta, salvo con --si)
+main.sh limpiar --solo snaps      # solo esa entrada; así corre la unidad del sistema
+main.sh avisar                    # mira el disco una vez y avisa si está bajo el umbral
+main.sh probar                    # lanza un aviso de cada nivel, para oírlos y verlos
+main.sh apps                      # tus apps abiertas y la RAM de cada una
+main.sh cerrar                    # abre la lista para cerrar apps
+main.sh instalar --aplicar        # pone las tres unidades (la de snaps pide sudo)
+main.sh desinstalar --aplicar
 ```
 
 **Todo simula salvo `--aplicar`.** Los subcomandos que solo leen (`estado`, `avisar`, `probar`, `apps`, `cerrar`,
@@ -57,7 +57,7 @@ aparte, y por eso existe `--solo`, para que la unidad de root corra solo la suya
 
 ## Qué se ajusta, y dónde
 
-Todo en `config/qullqa.conf`, y después `bin/qullqa instalar --aplicar`:
+Todo en `config.sh`, y después `main.sh instalar --aplicar`:
 
 - **`ENTRADAS`** — qué se retira. Una línea por entrada: `id|tipo|ruta|dias|mb_min|opcion|qué es`. Los tipos son
   `contenido`, `versiones`, `flatpak`, `papelera`, `snaps` y `bleachbit`. Los dos umbrales son por entrada: así una
@@ -74,16 +74,16 @@ Todo en `config/qullqa.conf`, y después `bin/qullqa instalar --aplicar`:
 
 ```bash
 tests/run.sh                                  # las pruebas
-bash -n bin/qullqa && for f in lib/*.sh config/qullqa.conf sbin/*; do bash -n "$f"; done
-bin/qullqa estado                             # solo lee
-bin/qullqa limpiar                            # simula
-bin/qullqa instalar                           # simula: enseña las cinco unidades renderizadas
+bash -n main.sh && for f in lib/*.sh config.sh sbin/*; do bash -n "$f"; done
+main.sh estado                             # solo lee
+main.sh limpiar                            # simula
+main.sh instalar                           # simula: enseña las cinco unidades renderizadas
 systemctl --user list-timers 'qullqa-*' && systemctl list-timers 'qullqa-*'
 python3 ../core/suites.py validar
 python3 ../core/archivos.py validar qullqa
 ```
 
-## Límites honestos
+## Límite honesto
 
 - **El vigía necesita sesión gráfica.** Sin ella, `notify-send` y `paplay` fallan en silencio y el aviso se pierde;
   el bucle sigue corriendo y la limpieza no depende de eso.

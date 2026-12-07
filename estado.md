@@ -11,9 +11,9 @@ actualizado: 2026-12-07
   otro permiso) y `script_alerta_ram` (que repetía entero el vigilante de `limpiar_caches` cambiando el recurso).
   Las tres entraron con su historia (`git subtree split`); etiqueta del corte en `scripts-linux`:
   `antes-unificar-qullqa-2026-12-07`.
-- **Un programa, no tres.** Una CLI (`bin/qullqa`), un `config/qullqa.conf`, una fontanería: de tres `logger.sh`,
-  tres `cli.sh`, tres `validator.sh` y tres `servicio.sh` (≈ 686 líneas repetidas) queda uno de cada. Neto:
-  1 451 líneas fuera, 1 038 dentro, con más funciones.
+- **Un programa, no tres.** Una CLI (`main.sh`), un `config.sh`, una fontanería: de tres `logger.sh`,
+  tres `cli.sh`, tres `validator.sh` y tres `servicio.sh` queda uno de cada. El saldo del commit que unió
+  (`git show --stat f509021`) es negativo aunque el programa haga más.
 - **Un solo vigía.** Un `sonar()` y un `notificar()` para los dos recursos. Y tres unidades en vez de cuatro: el
   servicio residente mira la RAM cada 2 s y, ya que está despierto, el disco cada 30 min, lo que retira por
   completo a `limpiar-caches-aviso.timer`.

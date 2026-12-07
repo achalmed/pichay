@@ -3,7 +3,7 @@
 #  lib/entradas.sh — Qué ocupa cada caché, qué se puede retirar y cómo se retira
 # =============================================================================
 #
-#  Una entrada de ENTRADAS (config/qullqa.conf) se resuelve en una lista de candidatos: las rutas concretas que
+#  Una entrada de ENTRADAS (config.sh) se resuelve en una lista de candidatos: las rutas concretas que
 #  se borrarían. De ahí salen los bytes que liberaría y, con --aplicar, lo que se borra. Dos umbrales
 #  por entrada deciden si se actúa: `dias` (solo lo que no se toca desde hace tanto) y `mb_min` (solo
 #  si la entrada ocupa hoy al menos eso).
@@ -375,7 +375,7 @@ retirar_entrada() {
     while IFS= read -r ruta; do
         [ -n "$ruta" ] || continue
         if protegida "$ruta"; then
-            log_warn "no toco ${ruta}: la protege ${NUNCA_MOTIVO} (NUNCA en config/qullqa.conf)."
+            log_warn "no toco ${ruta}: la protege ${NUNCA_MOTIVO} (NUNCA en config.sh)."
             fallos=1; continue
         fi
         if insensata "$ruta"; then

@@ -4,7 +4,7 @@
 # =============================================================================
 #
 #  Un subcomando y cuatro banderas, para los dos oficios. Antes había tres CLI
-#  casi iguales, una por suite. Los OPT_* parten de config/qullqa.conf.
+#  casi iguales, una por suite. Los OPT_* parten de config.sh.
 #  Todo simula salvo --aplicar.
 # =============================================================================
 
@@ -46,7 +46,7 @@ Opciones:
   -h, --help    Esta ayuda.
 
 Qué se limpia, qué no se toca nunca, los calendarios y los umbrales se cambian en
-config/qullqa.conf (y después: qullqa instalar --aplicar).
+config.sh (y después: qullqa instalar --aplicar).
 AYUDA
 }
 
@@ -90,7 +90,7 @@ parse_args() {
             if [ "${entrada%%|*}" = "${OPT_SOLO}" ]; then hallada=1; break; fi
         done
         if [ "$hallada" -eq 0 ]; then
-            echo "[ERROR] --solo ${OPT_SOLO}: no hay ninguna entrada con ese id (ver config/qullqa.conf)" >&2
+            echo "[ERROR] --solo ${OPT_SOLO}: no hay ninguna entrada con ese id (ver config.sh)" >&2
             exit 2
         fi
     fi

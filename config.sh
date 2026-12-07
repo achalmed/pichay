@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  config/qullqa.conf — Todo lo ajustable de Qullqa, en un solo sitio
+#  config.sh — Todo lo ajustable de Qullqa, en un solo sitio
 # =============================================================================
 #
 #  Qullqa cuida el disco: lo que lo llena, lo que lo vigila y (desde la fase

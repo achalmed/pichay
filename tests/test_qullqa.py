@@ -58,7 +58,7 @@ class Qullqa(unittest.TestCase):
             "LANG": "C.UTF-8",
             "NO_COLOR": "1",
         }
-        return subprocess.run(["bash", str(QULLQA / "bin" / "qullqa"), *args],
+        return subprocess.run(["bash", str(QULLQA / "main.sh"), *args],
                               capture_output=True, text=True, env=env, timeout=240)
 
     # --- que simule de verdad ------------------------------------------------
@@ -112,7 +112,7 @@ class Qullqa(unittest.TestCase):
         """El guardia debe refusar lo que está dentro de una carpeta protegida y lo que contiene una."""
         guion = f"""
         set -euo pipefail
-        source "{QULLQA}/config/qullqa.conf"
+        source "{QULLQA}/config.sh"
         source "{QULLQA}/lib/logger.sh"
         source "{QULLQA}/lib/entradas.sh"
         NUNCA=("$HOME/protegida")
