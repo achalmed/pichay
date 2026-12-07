@@ -12,6 +12,15 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 - **Un programa, un oficio: el espacio en disco.** Este repo nació de unir dos suites que hacían lo mismo con
   distinto permiso, porque el autor pidió «uno solo pero completo». Lo que llegue entra como **entrada** de
   `ENTRADAS` (algo que ocupa y se puede retirar); si no cabe ahí, probablemente no es de este programa.
+- **La frontera con `filesystem-studio`** (decisión del autor, 2026-12-07): **el espacio en disco es de Pichay**.
+  Filesystem Studio se queda como laboratorio de archivos y enlaces —duplicados, hardlinks, simbólicos,
+  comparación, árbol y operaciones—, y Pichay se lleva el dominio del espacio: qué ocupa, qué sobra y qué se
+  retira. En la práctica, mientras no exista la ventana: **Pichay no gana un explorador y Filesystem Studio no gana
+  un limpiador ni un timer.** Los instrumentos de espacio que hoy viven allí (el mapa de anillos, las extensiones y
+  el análisis que los alimenta) vienen aquí **con la ventana**, no antes: cuatro de las seis piezas
+  son QML y este repo todavía es Bash puro. Lo que NO viene es `duplicados`, que existe para alimentar a
+  `hardlinks` (enlaces, no espacio), ni nada que el hub consuma (`web/scripts/sync-theme-pubs.sh` llama a
+  `script_hardlinks-creator` por `FILESYSTEM_STUDIO_DIR`).
 - **Lo que NO entra, y no es pendiente sino decisión** (del autor, 2026-12-07):
   **la alerta de RAM** (vive en `scripts-linux/script_alerta_ram`) y **los respaldos** (proyecto aparte). Estuvieron
   aquí unas horas y salieron. La razón vale para lo próximo que se proponga meter: la presión de RAM se resuelve

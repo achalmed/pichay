@@ -27,6 +27,12 @@ nada en curso.
 
 ## Por hacer
 
+- 2026-12-07 · **Traer los instrumentos de espacio de `filesystem-studio`** (dueño: director), con la ventana y no
+  antes: el mapa de anillos, las extensiones y el análisis que los alimenta (`services/analisis.py`,
+  `controladores/espacio.py`, `AnillosEspacio.qml`, `MapaEspacio.qml`, `VistaMapa.qml` y `VistaExtensiones.qml`). El autor fijó la frontera el 2026-12-07: el espacio es de Pichay y Filesystem Studio se queda
+  como laboratorio de archivos y enlaces. **No se mueve `duplicados`**: existe para alimentar a `hardlinks`, que es
+  un enlace y no un espacio, y el hub depende de `script_hardlinks-creator`. Cuidado con
+  `controladores/laboratorio.py`, que orquesta todos los instrumentos juntos: el corte pasa por ahí.
 - 2026-12-07 · **La ventana** (dueño: director): QML + Kirigami sobre `gui_comun`, como `filesystem-studio`. Una
   sola pantalla con lo que hoy hay que leer en `estado`: cuánto disco queda y su tendencia, qué liberaría cada
   entrada, qué hizo cada timer y cuándo le toca, y qué se saltó una corrida y por qué.
