@@ -49,6 +49,11 @@ nada en curso.
 
 ## Por hacer
 
+- 2026-12-07 · dueño: el autor · limite: 2026-12-08 · **La historia publicada conserva las dos capturas con la ruta
+  real**: el remoto se abrió con los blobs anteriores a la redacción (`5f047c5cc734` del mapa y `7bbabd7f7c0d` de
+  extensiones), que enseñan `/home/<usuario>/Documents/pichay`. Las versiones redactadas están listas; falta
+  reescribir la historia (`git filter-repo --blob-callback`) y rehacer el remoto, porque un `push --force` deja los
+  blobs viejos alcanzables por su SHA en GitHub hasta que recoja basura. Guarda: `antes-redactar-historia-2026-12-07`.
 - 2026-12-07 · **La gráfica de «Las doce extensiones que más ocupan» sale vacía** (dueño: autor): en
   `docs/figuras/pichay-extensiones.png` el panel no dibuja ninguna barra y las etiquetas del eje se encabalgan,
   aunque la tabla de la derecha sí trae los datos. Mirar la vista de extensiones del studio.
