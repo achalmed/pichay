@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# tests/run.sh — todas las comprobaciones de qullqa: sintaxis y después las pruebas.
+# tests/run.sh — todas las comprobaciones de pichay: sintaxis y después las pruebas.
 set -euo pipefail
 AQUI="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 cd "$AQUI"
 
 echo "── sintaxis ──"
 bash -n main.sh
-for f in lib/*.sh config.sh sbin/qullqa-snaps; do bash -n "$f"; done
-/usr/bin/python3 -m py_compile tests/test_qullqa.py
-echo "  ok: $(ls lib/*.sh config.sh sbin/qullqa-snaps main.sh | wc -l) archivos de Bash"
+for f in lib/*.sh config.sh sbin/pichay-snaps; do bash -n "$f"; done
+/usr/bin/python3 -m py_compile tests/test_pichay.py
+echo "  ok: $(ls lib/*.sh config.sh sbin/pichay-snaps main.sh | wc -l) archivos de Bash"
 
 echo "── unidades: que las plantillas no lleven la carpeta de inicio literal (N 5.1, 5.3) ──"
 if grep -rn "$HOME" systemd/*.in 2>/dev/null; then

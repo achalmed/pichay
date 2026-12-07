@@ -1,7 +1,7 @@
 #!/bin/sh
-# sbin/qullqa-snaps — retira las revisiones deshabilitadas (las viejas) de cada snap. Corre como root.
+# sbin/pichay-snaps — retira las revisiones deshabilitadas (las viejas) de cada snap. Corre como root.
 #
-# Viene de scripts-linux/script_snaps_viejos (systemd/snaps-viejos-limpiar.sh). «qullqa instalar --aplicar» lo copia a
+# Viene de scripts-linux/script_snaps_viejos (systemd/snaps-viejos-limpiar.sh). «pichay instalar --aplicar» lo copia a
 # /usr/local/sbin (la unidad no apunta a la carpeta de inicio); no se edita la copia instalada.
 # Autónomo a propósito: no carga core/ ni la suite, porque root no debe ejecutar código de una carpeta del usuario.
 # Una revisión que snapd no deja quitar (una actualización en curso) se avisa y se sigue con las demás.

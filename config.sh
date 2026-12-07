@@ -5,7 +5,7 @@
 #
 #  Qullqa cuida el disco: lo que lo llena, lo que lo vigila y (desde la fase
 #  siguiente) las copias. Tras cambiar un calendario o un umbral:
-#      qullqa instalar --aplicar
+#      pichay instalar --aplicar
 #
 #  Viene de la unión de dos suites de scripts-linux que hacían lo mismo por
 #  separado (2026-12-07, scripts-linux/docs/decisiones.md §3.8):
@@ -28,9 +28,9 @@ source "$_d/core/env.sh"; unset _d
 # =============================================================================
 # Tres timers, ninguno residente. El disco se llena en horas, así que mirarlo cada
 # INTERVALO_DISCO basta y no hace falta un proceso despierto gastando RAM.
-UNIDAD_AVISO="qullqa-aviso"        # timer de usuario: mira el disco y avisa si está bajo el umbral
-UNIDAD_LIMPIAR="qullqa-limpiar"    # timer de usuario: las cachés del home
-UNIDAD_SNAPS="qullqa-snaps"        # timer del SISTEMA: /var/lib/snapd (pide root)
+UNIDAD_AVISO="pichay-aviso"        # timer de usuario: mira el disco y avisa si está bajo el umbral
+UNIDAD_LIMPIAR="pichay-limpiar"    # timer de usuario: las cachés del home
+UNIDAD_SNAPS="pichay-snaps"        # timer del SISTEMA: /var/lib/snapd (pide root)
 
 CALENDARIO_LIMPIAR="weekly"
 RETRASO_AZAR_LIMPIAR="2h"          # RandomizedDelaySec: no coincide con el arranque ni con otras tareas
@@ -40,7 +40,7 @@ RETRASO_AZAR_AVISO="2m"
 RETRASO_AZAR_SNAPS="1h"
 
 CARPETA_UNIDADES_SISTEMA="/etc/systemd/system"       # las de root no van en la carpeta de inicio
-AYUDANTE_SNAPS="/usr/local/sbin/qullqa-snaps"        # copia autónoma de sbin/qullqa-snaps
+AYUDANTE_SNAPS="/usr/local/sbin/pichay-snaps"        # copia autónoma de sbin/pichay-snaps
 
 # =============================================================================
 #  2. El aviso de disco

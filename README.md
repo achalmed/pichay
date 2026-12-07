@@ -2,17 +2,17 @@
 tipo: readme
 estado: activo
 ---
-# qullqa/ — el espacio en disco: qué lo llena, qué retirar y avisar a tiempo
+# pichay/ — el espacio en disco: qué lo llena, qué retirar y avisar a tiempo
 
 <!-- suite:inicio -->
-**Suite `qullqa`** · objetivo *sistema* · estado *activo* · bash · interfaz cli
+**Suite `pichay`** · objetivo *sistema* · estado *activo* · bash · interfaz cli
 
 retira lo que llena el disco (cachés del home, paquetes por versión, runtimes de flatpak, papelera y revisiones viejas de snaps) y avisa por KDE antes de que se acabe el espacio
 
 - Escribe en: archivos, sistema · simula por defecto: sí
 - Entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps y df de $HOME; qué se retira y qué no, en config.sh
 - Depende de: core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»)
-- Timer: `qullqa-limpiar.timer (semanal, usuario), qullqa-aviso.timer (cada media hora, usuario), qullqa-snaps.timer (semanal, sistema)`
+- Timer: `pichay-limpiar.timer (semanal, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema)`
 - Nota: nace el 2026-12-07 de unir script_limpiar_caches y script_snaps_viejos de scripts-linux, que repetían el mismo oficio con distinto permiso. La alerta de RAM NO entra (decisión del autor: vigilar memoria y liberar disco son oficios distintos) y sigue en scripts-linux/script_alerta_ram; los respaldos tampoco, son un proyecto aparte
 
 Comandos:
@@ -34,7 +34,7 @@ Suites de esta carpeta (1); índice global en `meta/INDICE_SCRIPTS.md`. Patrón:
 
 | Suite | Carpeta | Objetivo | Escribe en | Simula | Timer | Estado | Patrón |
 |---|---|---|---|---|---|---|---|
-| `qullqa` | [qullqa](./) | sistema | archivos, sistema | sí | qullqa-limpiar.timer (semanal, usuario), qullqa-aviso.timer (cada media hora, usuario), qullqa-snaps.timer (semanal, sistema) | activo | `MCL` |
+| `pichay` | [pichay](./) | sistema | archivos, sistema | sí | pichay-limpiar.timer (semanal, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema) | activo | `MCL` |
 
 <sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-12-07); no se edita a mano.</sub>
 <!-- suites:fin -->
@@ -78,9 +78,9 @@ main.sh desinstalar --aplicar
 
 | unidad | ámbito | cuándo | qué hace |
 |---|---|---|---|
-| `qullqa-limpiar.timer` | usuario | `CALENDARIO_LIMPIAR` (semanal) | retira las entradas de la carpeta de inicio |
-| `qullqa-aviso.timer` | usuario | `CALENDARIO_AVISO` (cada media hora) | mira el espacio libre y avisa; solo lee |
-| `qullqa-snaps.timer` | **sistema** (root) | `CALENDARIO_SNAPS` (semanal) | `/var/lib/snapd/snaps`, por el ayudante de `sbin/` |
+| `pichay-limpiar.timer` | usuario | `CALENDARIO_LIMPIAR` (semanal) | retira las entradas de la carpeta de inicio |
+| `pichay-aviso.timer` | usuario | `CALENDARIO_AVISO` (cada media hora) | mira el espacio libre y avisa; solo lee |
+| `pichay-snaps.timer` | **sistema** (root) | `CALENDARIO_SNAPS` (semanal) | `/var/lib/snapd/snaps`, por el ayudante de `sbin/` |
 
 Ninguno es residente: el disco se llena en horas, así que no hay que estar despierto para verlo.
 
@@ -111,9 +111,9 @@ bash -n main.sh && for f in lib/*.sh config.sh sbin/*; do bash -n "$f"; done
 main.sh estado                             # solo lee
 main.sh limpiar                            # simula
 main.sh instalar                           # simula: enseña las cinco unidades renderizadas
-systemctl --user list-timers 'qullqa-*' && systemctl list-timers 'qullqa-*'
+systemctl --user list-timers 'pichay-*' && systemctl list-timers 'pichay-*'
 python3 ../core/suites.py validar
-python3 ../core/archivos.py validar qullqa
+python3 ../core/archivos.py validar pichay
 ```
 
 ## Límite honesto
@@ -121,7 +121,7 @@ python3 ../core/archivos.py validar qullqa
 - **El aviso necesita sesión gráfica.** Sin ella, `notify-send` y `paplay` fallan en silencio y el aviso se pierde;
   la limpieza no depende de eso y sigue corriendo.
 - **La entrada `snaps` no se puede retirar desde el timer de usuario**: pide root. El informe la cuenta igual, para
-  que `estado` diga lo que hay aunque hoy no se pueda tocar, y la retira `qullqa-snaps.timer`.
+  que `estado` diga lo que hay aunque hoy no se pueda tocar, y la retira `pichay-snaps.timer`.
 - **BleachBit decide sus propias rutas**, así que la lista `NUNCA` no lo alcanza. Lo que se le prohíbe va en
   `BLEACHBIT_EXCEPTO`, y lo que no debe correr sin vigilancia, en `BLEACHBIT_A_MANO`.
 - **`bleachbit --preview` escribe su `bleachbit.ini`** si no existe. Por eso no se le pregunta nada hasta que ese

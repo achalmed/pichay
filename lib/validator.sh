@@ -115,8 +115,8 @@ validate_plantillas() {
             exit 5
         fi
     done
-    if [ ! -x "${QULLQA_DIR}/sbin/qullqa-snaps" ]; then
-        log_error "no existe o no es ejecutable ${QULLQA_DIR}/sbin/qullqa-snaps (lo necesita ${UNIDAD_SNAPS})."
+    if [ ! -x "${QULLQA_DIR}/sbin/pichay-snaps" ]; then
+        log_error "no existe o no es ejecutable ${QULLQA_DIR}/sbin/pichay-snaps (lo necesita ${UNIDAD_SNAPS})."
         exit 5
     fi
     if ! command -v systemctl &>/dev/null; then

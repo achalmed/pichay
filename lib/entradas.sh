@@ -341,9 +341,9 @@ retirar_entrada() {
         # como root (UNIDAD_SNAPS.service) se llama directo; con terminal, por sudo; sin ninguna de las
         # dos no es un fallo: el timer del sistema lo hará.
         if [ "$(id -u)" -eq 0 ]; then
-            sh "${QULLQA_DIR}/sbin/qullqa-snaps" || { log_warn "${E_ID}: el ayudante falló."; return 1; }
+            sh "${QULLQA_DIR}/sbin/pichay-snaps" || { log_warn "${E_ID}: el ayudante falló."; return 1; }
         elif [ -t 0 ]; then
-            sudo sh "${QULLQA_DIR}/sbin/qullqa-snaps" || { log_warn "${E_ID}: el ayudante falló."; return 1; }
+            sudo sh "${QULLQA_DIR}/sbin/pichay-snaps" || { log_warn "${E_ID}: el ayudante falló."; return 1; }
         else
             log_skip "${E_ID}: pide root; lo retira ${UNIDAD_SNAPS}.timer ($(formato "$E_LIBERA"))."
             return 0
@@ -470,7 +470,7 @@ limpiar() {
     informe
     [ "$INFORME_N" -gt 0 ] || return 0
     if [ "$aplicar" != true ]; then
-        log_info "simulación: no se tocó nada. Para retirarlas: qullqa limpiar --aplicar"
+        log_info "simulación: no se tocó nada. Para retirarlas: pichay limpiar --aplicar"
         return 0
     fi
     if [ "$si" != true ]; then

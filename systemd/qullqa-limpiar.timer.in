@@ -1,4 +1,4 @@
-# qullqa-limpiar.timer.in — plantilla; la renderiza «qullqa instalar». El calendario, en config.sh.
+# pichay-limpiar.timer.in — plantilla; la renderiza «pichay instalar». El calendario, en config.sh.
 [Unit]
 Description=Qullqa, espacio: retira cada cierto tiempo las cachés que vuelven a crecer
 

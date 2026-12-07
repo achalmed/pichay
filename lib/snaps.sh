@@ -8,7 +8,7 @@
 #  —retirar lo regenerable que vuelve a crecer— y solo se diferenciaba en el
 #  permiso: /var/lib/snapd/snaps es del sistema. Ahora es el tipo «snaps» de
 #  ENTRADAS, y lo que queda aquí es solo cómo se encuentran y cuánto ocupan;
-#  retirarlas lo hace retirar_entrada() con sbin/qullqa-snaps, como root.
+#  retirarlas lo hace retirar_entrada() con sbin/pichay-snaps, como root.
 #
 #  snapd guarda, de cada snap, la revisión en uso y la anterior (refresh.retain,
 #  mínimo 2): la anterior queda «disabled» y vuelve a aparecer con cada

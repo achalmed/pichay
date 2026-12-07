@@ -4,7 +4,7 @@ _core_d="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; while [ "$_core_d" != /
 [ -f "$_core_d/core/shell-lib/logger.sh" ] || { echo "[ERROR] no encuentro core/shell-lib/logger.sh subiendo desde ${BASH_SOURCE[0]}" >&2; exit 1; }
 source "$_core_d/core/shell-lib/logger.sh"; unset _core_d
 
-# propio del programa: sin archivo de log; bajo systemd la salida va al journal (journalctl --user -u qullqa-vigia)
+# propio del programa: sin archivo de log; bajo systemd la salida va al journal (journalctl --user -u pichay-vigia)
 logger_init() {
     LOG_VERBOSE="${1:-false}"
     LOG_FILE=""

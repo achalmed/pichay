@@ -2,7 +2,7 @@
 tipo: guia_ia
 estado: activo
 ---
-# CLAUDE.md — qullqa
+# CLAUDE.md — pichay
 
 Guía para el asistente. Rige la del raíz (`~/Documents/CLAUDE.md`); aquí solo lo propio. `AGENTS.md` es un enlace a
 este archivo. Léase antes: `estado.md` y `README.md`.
@@ -32,8 +32,8 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 - **Rutas solo por `core/env.sh`.** `config.sh` lo carga subiendo carpetas. Ninguna unidad lleva la carpeta
   de inicio literal: las de usuario usan `%h` (N 5.1, 5.3). Las del sistema no tienen `%h`, y por eso el ayudante
   de snaps se **copia** a `AYUDANTE_SNAPS`, fuera del repo.
-- **Los dos ámbitos no se mezclan.** `qullqa-limpiar` corre como tú y toca la carpeta de inicio;
-  `qullqa-snaps` corre como root y toca `/var`. La unidad de root usa `--solo snaps` justamente para no resolver
+- **Los dos ámbitos no se mezclan.** `pichay-limpiar` corre como tú y toca la carpeta de inicio;
+  `pichay-snaps` corre como root y toca `/var`. La unidad de root usa `--solo snaps` justamente para no resolver
   rutas de usuario siendo root (si no, `DIR_CACHE` sería la de `/root`).
 - **Ningún timer es residente.** Si alguna vez hace falta vigilar algo que cambia en segundos, eso es señal de que
   pertenece a otro programa, no de que este deba quedarse despierto.
@@ -41,15 +41,15 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 ## Cómo se verifica un cambio
 
 ```bash
-# desde ~/Documents/qullqa
+# desde ~/Documents/pichay
 tests/run.sh
 bash -n main.sh; for f in lib/*.sh config.sh sbin/*; do bash -n "$f"; done
 main.sh estado          # solo lee
 main.sh limpiar         # simula
 main.sh instalar        # simula: imprime las cinco unidades ya renderizadas
-systemctl --user list-timers 'qullqa-*'; systemctl list-timers 'qullqa-*'
+systemctl --user list-timers 'pichay-*'; systemctl list-timers 'pichay-*'
 python3 ../core/suites.py validar
-python3 ../core/archivos.py validar qullqa
+python3 ../core/archivos.py validar pichay
 ```
 
 Tras tocar `config.sh` o una plantilla de `systemd/`: `main.sh instalar --aplicar` (las unidades
@@ -79,10 +79,10 @@ instaladas no se editan a mano; se regeneran).
 | hoy | antes, en `scripts-linux` |
 |---|---|
 | `main.sh`, `config.sh`, `lib/{cli,logger,validator,servicio,entradas,vigia}.sh` | `script_limpiar_caches` |
-| `lib/snaps.sh`, `sbin/qullqa-snaps` | `script_snaps_viejos` |
+| `lib/snaps.sh`, `sbin/pichay-snaps` | `script_snaps_viejos` |
 
 `script_alerta_ram` estuvo aquí entre el commit `f509021` y el día siguiente, y volvió a `scripts-linux` por decisión
 del autor; su historia está en los dos repos.
 
 La historia entró con `git subtree split`, así que la cadena de custodia se conserva (N 10.11). La etiqueta del
-corte, en `scripts-linux`: `antes-unificar-qullqa-2026-12-07`.
+corte, en `scripts-linux`: `antes-unificar-pichay-2026-12-07`.

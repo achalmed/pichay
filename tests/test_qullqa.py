@@ -1,4 +1,4 @@
-"""tests/test_qullqa.py — qullqa: que simule de verdad, que el guardia NUNCA refuse y que la CLI no engañe.
+"""tests/test_pichay.py — pichay: que simule de verdad, que el guardia NUNCA refuse y que la CLI no engañe.
 
 Cada prueba corre el programa con un $HOME temporal y una raíz temporal con `core/env.*` y `core/shell-lib`
 copiados, igual que hacen las pruebas de meta/respaldos. Ninguna toca la máquina.
@@ -31,7 +31,7 @@ def foto(raiz: Path) -> dict[str, tuple]:
 
 class Qullqa(unittest.TestCase):
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="qullqa-prueba-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="pichay-prueba-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.casa = self.tmp / "home"
         self.raiz = self.casa / "Documents"
@@ -78,7 +78,7 @@ class Qullqa(unittest.TestCase):
     def test_instalar_sin_aplicar_no_pone_unidades(self):
         r = self.correr("instalar")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertFalse((self.casa / ".config" / "systemd" / "user" / "qullqa-limpiar.timer").exists())
+        self.assertFalse((self.casa / ".config" / "systemd" / "user" / "pichay-limpiar.timer").exists())
         self.assertIn("simulación", r.stdout)
 
     # --- que la CLI no engañe ------------------------------------------------
@@ -102,7 +102,7 @@ class Qullqa(unittest.TestCase):
     def test_sin_subcomando_sale_2_con_la_ayuda(self):
         r = self.correr()
         self.assertEqual(r.returncode, 2)
-        self.assertIn("Uso: qullqa", r.stdout)
+        self.assertIn("Uso: pichay", r.stdout)
 
     def test_argumento_desconocido_sale_2(self):
         self.assertEqual(self.correr("--no-existe").returncode, 2)
@@ -150,7 +150,7 @@ class BleachBit(unittest.TestCase):
     """Las dos trampas de BleachBit, que vienen heredadas de script_limpiar_caches."""
 
     def setUp(self):
-        self.tmp = Path(tempfile.mkdtemp(prefix="qullqa-bleach-"))
+        self.tmp = Path(tempfile.mkdtemp(prefix="pichay-bleach-"))
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
 
     def test_no_se_le_pregunta_sin_su_ini(self):
@@ -208,7 +208,7 @@ class UmbralesYExclusiones(unittest.TestCase):
     """
 
     def test_umbrales_y_exclusiones(self):
-        tmp = Path(tempfile.mkdtemp(prefix="qullqa-umbrales-"))
+        tmp = Path(tempfile.mkdtemp(prefix="pichay-umbrales-"))
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         casa = tmp / "casa"
         claude = casa / ".config" / "Claude"

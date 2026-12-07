@@ -85,7 +85,7 @@ avisar_disco() {
         return 0
     fi
     informe_silencioso
-    cuerpo="Quedan $(formato "$libre") libres (${pct}% usado)."$'\n'"Limpiar liberaría $(formato "$INFORME_TOTAL")."$'\n'"Para hacerlo: qullqa limpiar --aplicar"
+    cuerpo="Quedan $(formato "$libre") libres (${pct}% usado)."$'\n'"Limpiar liberaría $(formato "$INFORME_TOTAL")."$'\n'"Para hacerlo: pichay limpiar --aplicar"
     sonar "${NIVEL_SONIDO}"
     notificar "${NOTIF_ID_DISCO}" "${NIVEL_URGENCIA}" drive-harddisk \
         "Disco casi lleno: $(formato "$libre") libres" "$cuerpo" >/dev/null
@@ -129,7 +129,7 @@ mostrar_estado() {
         fi
     done
     if [ ! -f "$(ruta_unidad "${UNIDAD_LIMPIAR}.timer")" ]; then
-        log_skip "para activarlas: qullqa instalar --aplicar"
+        log_skip "para activarlas: pichay instalar --aplicar"
     fi
     return 0
 }

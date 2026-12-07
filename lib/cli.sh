@@ -17,7 +17,7 @@ OPT_VERBOSE="${DEFAULT_VERBOSE}"
 # --- show_help() -----------------------------------------------------------
 show_help() {
     cat <<AYUDA
-Uso: qullqa <subcomando> [opciones]
+Uso: pichay <subcomando> [opciones]
 
 Qullqa cuida el espacio en disco: retira lo que lo llena y vuelve a crecer solo
 (las cachés de las herramientas, los paquetes viejos y las revisiones deshabilitadas
@@ -43,12 +43,12 @@ Opciones:
   -h, --help    Esta ayuda.
 
 Qué se limpia, qué no se toca nunca, los calendarios y los umbrales se cambian en
-config.sh (y después: qullqa instalar --aplicar).
+config.sh (y después: pichay instalar --aplicar).
 AYUDA
 }
 
 # --- parse_args() ----------------------------------------------------------
-# Arguments: "$@" de bin/qullqa. Sale con 2 si los argumentos no son válidos.
+# Arguments: "$@" de bin/pichay. Sale con 2 si los argumentos no son válidos.
 parse_args() {
     while [ $# -gt 0 ]; do
         case "$1" in

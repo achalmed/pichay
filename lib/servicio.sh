@@ -5,9 +5,9 @@
 #
 #  Antes había dos instaladores, uno por suite. Ahora uno y tres unidades, ninguna residente:
 #
-#    qullqa-limpiar.timer    usuario, CALENDARIO_LIMPIAR   las cachés de la carpeta de inicio
-#    qullqa-aviso.timer      usuario, CALENDARIO_AVISO     mira el disco y avisa; solo lee
-#    qullqa-snaps.timer      SISTEMA, CALENDARIO_SNAPS     /var/lib/snapd (pide root)
+#    pichay-limpiar.timer    usuario, CALENDARIO_LIMPIAR   las cachés de la carpeta de inicio
+#    pichay-aviso.timer      usuario, CALENDARIO_AVISO     mira el disco y avisa; solo lee
+#    pichay-snaps.timer      SISTEMA, CALENDARIO_SNAPS     /var/lib/snapd (pide root)
 #
 #  Las unidades se renderizan desde systemd/*.in. En las de usuario, la ruta del programa entra como
 #  `%h/<relativa>`, el especificador de systemd para la carpeta de inicio: ninguna escribe la ruta
@@ -102,7 +102,7 @@ instalar_servicio() {
             renderizar "${QULLQA_DIR}/systemd/${unidad}.in"
         done < <(unidades_usuario; unidades_sistema)
         log_plain ""
-        log_info "para hacerlo: qullqa instalar --aplicar"
+        log_info "para hacerlo: pichay instalar --aplicar"
         return 0
     fi
 
@@ -117,10 +117,10 @@ instalar_servicio() {
 
     # --- del sistema (pide root) --------------------------------------------
     if [ "$(id -u)" -ne 0 ] && [ ! -t 0 ] && ! sudo -n true 2>/dev/null; then
-        log_warn "sin sudo no se instala ${UNIDAD_SNAPS}: córrelo en una terminal (qullqa instalar --aplicar)."
+        log_warn "sin sudo no se instala ${UNIDAD_SNAPS}: córrelo en una terminal (pichay instalar --aplicar)."
         return 0
     fi
-    sudo install -m 0755 "${QULLQA_DIR}/sbin/qullqa-snaps" "${AYUDANTE_SNAPS}"
+    sudo install -m 0755 "${QULLQA_DIR}/sbin/pichay-snaps" "${AYUDANTE_SNAPS}"
     while IFS= read -r unidad; do
         renderizar "${QULLQA_DIR}/systemd/${unidad}.in" | sudo tee "${CARPETA_UNIDADES_SISTEMA}/${unidad}" >/dev/null
     done < <(unidades_sistema)
@@ -145,7 +145,7 @@ desinstalar_servicio() {
     fi
     if [ "$aplicar" != true ]; then
         log_info "simulación: detendría las unidades y borraría sus archivos (las del sistema, con sudo)."
-        log_info "para hacerlo: qullqa desinstalar --aplicar"
+        log_info "para hacerlo: pichay desinstalar --aplicar"
         return 0
     fi
     systemctl --user disable --now "${UNIDAD_LIMPIAR}.timer" "${UNIDAD_AVISO}.timer" 2>/dev/null || true

@@ -1,4 +1,4 @@
-# qullqa-limpiar.service.in — plantilla; la renderiza «qullqa instalar». La unidad instalada no se edita.
+# pichay-limpiar.service.in — plantilla; la renderiza «pichay instalar». La unidad instalada no se edita.
 [Unit]
 Description=Qullqa, espacio: retira las cachés de la carpeta de inicio que vuelven a crecer
 Documentation=file://@QULLQA@/README.md
@@ -9,7 +9,7 @@ Type=oneshot
 Environment="PATH=/usr/local/bin:/usr/bin:/bin"
 # %h es la carpeta de inicio: la unidad no lleva ninguna ruta literal (N 5.1 y 5.3).
 # Sin --solo: entran todas las entradas de la carpeta de inicio. La de snaps se salta sola por falta
-# de root y la retira qullqa-snaps.timer, el del sistema.
+# de root y la retira pichay-snaps.timer, el del sistema.
 ExecStart=/usr/bin/bash @QULLQA@/main.sh limpiar --aplicar --si
 # Tras limpiar, deja dicho en el journal (y en pantalla, si sigue bajo) cómo quedó el disco.
 ExecStart=/usr/bin/bash @QULLQA@/main.sh avisar

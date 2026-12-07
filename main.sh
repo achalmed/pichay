@@ -12,7 +12,7 @@
 set -euo pipefail
 
 # --- Raíz del programa (funciona desde cualquier CWD y desde un enlace) ----
-# readlink -f: llamado desde ~/.local/bin/qullqa, el programa está donde apunta el enlace.
+# readlink -f: llamado desde ~/.local/bin/pichay, el programa está donde apunta el enlace.
 QULLQA_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 SCRIPT_DIR="$QULLQA_DIR"          # lo que lib/servicio.sh escribe en las unidades
 

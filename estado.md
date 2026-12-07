@@ -2,14 +2,14 @@
 tipo: estado
 actualizado: 2026-12-07
 ---
-# Estado — qullqa
+# Estado — pichay
 
 ## Hecho
 
 - **2026-12-07 · Nace el repo** de unir dos suites de `scripts-linux` que hacían el mismo oficio y solo se
   diferenciaban en el permiso: `script_limpiar_caches` (cachés de la carpeta de inicio) y `script_snaps_viejos`
   (revisiones viejas de snaps, que pide root). Entraron con su historia (`git subtree split`); etiqueta del corte
-  en `scripts-linux`: `antes-unificar-qullqa-2026-12-07`.
+  en `scripts-linux`: `antes-unificar-pichay-2026-12-07`.
 - **2026-12-07 · La alerta de RAM entró y volvió a salir**, por decisión del autor el mismo día: «eso de ram es
   aparte, no debe ser parte de ese programa». Estuvo aquí entre `f509021` y el día siguiente; volvió a
   `scripts-linux/script_alerta_ram` con su historia intacta y con su servicio reinstalado. Lo que el diseño ganaba
