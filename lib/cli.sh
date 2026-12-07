@@ -19,24 +19,21 @@ show_help() {
     cat <<AYUDA
 Uso: qullqa <subcomando> [opciones]
 
-Qullqa cuida el disco. Dos oficios:
-  espacio  retira lo que lo llena y vuelve a crecer solo: las cachés de las herramientas,
-           los paquetes viejos y las revisiones deshabilitadas de los snaps.
-  vigía    mira la RAM (cada ${INTERVALO_RAM} s) y el disco (cada $(( INTERVALO_DISCO / 60 )) min) y avisa por
-           KDE cuando pasan de su umbral: ${UMBRAL_RAM}% de RAM usada, ${UMBRAL_LIBRE_GB} GB libres.
+Qullqa cuida el espacio en disco: retira lo que lo llena y vuelve a crecer solo
+(las cachés de las herramientas, los paquetes viejos y las revisiones deshabilitadas
+de los snaps) y avisa por KDE cuando quedan menos de ${UMBRAL_LIBRE_GB} GB libres.
+
+La RAM no es cosa suya: la vigila scripts-linux/script_alerta_ram, que es otro oficio.
 
 Subcomandos:
   estado        El disco, la RAM, lo que cada entrada liberaría hoy y si las unidades
                 están puestas. Solo lee.
   limpiar       Retira ya lo que se puede retirar (simula sin --aplicar).
-  vigilar       El bucle del vigía: RAM y disco, con sus avisos. Lo corre ${UNIDAD_VIGIA}.service.
-  avisar        Mira el disco una vez y avisa si está bajo el umbral. Solo lee.
-  probar        Lanza un aviso de cada nivel para oírlos y verlos. No cambia nada.
-  apps          Tus apps abiertas y la RAM de cada una. Solo lee.
-  cerrar        Abre la lista de apps para cerrar las que elijas.
-  instalar      Pone las tres unidades: ${UNIDAD_VIGIA}, ${UNIDAD_LIMPIAR} y ${UNIDAD_SNAPS}
-                (simula sin --aplicar; la de snaps pide sudo).
-  desinstalar   Las detiene y borra (simula sin --aplicar).
+  avisar        Mira el disco y avisa si está bajo el umbral. Solo lee; lo corre ${UNIDAD_AVISO}.timer.
+  probar        Lanza un aviso de cada nivel para oírlo y verlo. No cambia nada.
+  instalar      Pone los tres timers: ${UNIDAD_LIMPIAR}, ${UNIDAD_AVISO} y ${UNIDAD_SNAPS}
+                (simula sin --aplicar; el de snaps pide sudo).
+  desinstalar   Los detiene y borra (simula sin --aplicar).
 
 Opciones:
   --aplicar     Hacerlo de verdad (con limpiar, instalar o desinstalar).
@@ -63,7 +60,7 @@ parse_args() {
                 if [ $# -eq 0 ]; then echo "[ERROR] --solo necesita el id de una entrada" >&2; exit 2; fi
                 OPT_SOLO="$1" ;;
             -v|--verbose) OPT_VERBOSE=true ;;
-            estado|limpiar|vigilar|avisar|probar|apps|cerrar|instalar|desinstalar)
+            estado|limpiar|avisar|probar|instalar|desinstalar)
                 if [ -n "${OPT_SUBCOMANDO}" ]; then
                     echo "[ERROR] un solo subcomando por vez (ya hay «${OPT_SUBCOMANDO}»)" >&2; exit 2
                 fi
@@ -77,7 +74,7 @@ parse_args() {
     fi
     # Los que solo leen no aceptan --aplicar: así una orden de más no engaña.
     case "${OPT_SUBCOMANDO}" in
-        estado|vigilar|avisar|probar|apps|cerrar)
+        estado|avisar|probar)
             if [ "${OPT_APLICAR}" = true ]; then
                 echo "[ERROR] --aplicar no vale con ${OPT_SUBCOMANDO} (solo lee)" >&2; exit 2
             fi ;;

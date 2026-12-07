@@ -3,14 +3,11 @@
 #  lib/servicio.sh — Instalar y desinstalar las tres unidades
 # =============================================================================
 #
-#  Antes había tres instaladores, uno por suite, y cuatro unidades. Ahora uno y tres:
+#  Antes había dos instaladores, uno por suite. Ahora uno y tres unidades, ninguna residente:
 #
-#    qullqa-vigia.service    usuario, residente   RAM cada INTERVALO_RAM s y disco cada INTERVALO_DISCO s
 #    qullqa-limpiar.timer    usuario, CALENDARIO_LIMPIAR   las cachés de la carpeta de inicio
+#    qullqa-aviso.timer      usuario, CALENDARIO_AVISO     mira el disco y avisa; solo lee
 #    qullqa-snaps.timer      SISTEMA, CALENDARIO_SNAPS     /var/lib/snapd (pide root)
-#
-#  La cuarta desapareció: limpiar-caches-aviso.timer miraba el disco cada media hora, y como el vigía
-#  ya está despierto por la RAM, lo mira él.
 #
 #  Las unidades se renderizan desde systemd/*.in. En las de usuario, la ruta del programa entra como
 #  `%h/<relativa>`, el especificador de systemd para la carpeta de inicio: ninguna escribe la ruta
@@ -75,15 +72,17 @@ renderizar() {
         -e "s|@CALENDARIO_LIMPIAR@|${CALENDARIO_LIMPIAR}|g" \
         -e "s|@RETRASO_AZAR_LIMPIAR@|${RETRASO_AZAR_LIMPIAR}|g" \
         -e "s|@CALENDARIO_SNAPS@|${CALENDARIO_SNAPS}|g" \
+        -e "s|@CALENDARIO_AVISO@|${CALENDARIO_AVISO}|g" \
+        -e "s|@RETRASO_AZAR_AVISO@|${RETRASO_AZAR_AVISO}|g" \
         -e "s|@RETRASO_AZAR_SNAPS@|${RETRASO_AZAR_SNAPS}|g" \
-        -e "s|@UMBRAL_RAM@|${UMBRAL_RAM}|g" \
         -e "s|@UMBRAL_LIBRE_GB@|${UMBRAL_LIBRE_GB}|g" \
         "$1"
 }
 
 # --- unidades_usuario() / unidades_sistema() -------------------------------
 unidades_usuario() {
-    printf '%s\n' "${UNIDAD_VIGIA}.service" "${UNIDAD_LIMPIAR}.service" "${UNIDAD_LIMPIAR}.timer"
+    printf '%s\n' "${UNIDAD_LIMPIAR}.service" "${UNIDAD_LIMPIAR}.timer" \
+                  "${UNIDAD_AVISO}.service" "${UNIDAD_AVISO}.timer"
 }
 unidades_sistema() {
     printf '%s\n' "${UNIDAD_SNAPS}.service" "${UNIDAD_SNAPS}.timer"
@@ -94,9 +93,9 @@ unidades_sistema() {
 instalar_servicio() {
     local aplicar="$1" destino unidad
     destino="$(carpeta_unidades)"
-    log_section "Instalar ${UNIDAD_VIGIA} (residente), ${UNIDAD_LIMPIAR}.timer (${CALENDARIO_LIMPIAR}) y ${UNIDAD_SNAPS}.timer (${CALENDARIO_SNAPS})"
+    log_section "Instalar ${UNIDAD_LIMPIAR}.timer (${CALENDARIO_LIMPIAR}), ${UNIDAD_AVISO}.timer (${CALENDARIO_AVISO}) y ${UNIDAD_SNAPS}.timer (${CALENDARIO_SNAPS})"
     if [ "$aplicar" != true ]; then
-        log_info "simulación: escribiría en ${destino} las tres unidades de usuario y, con sudo, las dos"
+        log_info "simulación: escribiría en ${destino} las cuatro unidades de usuario y, con sudo, las dos"
         log_info "del sistema en ${CARPETA_UNIDADES_SISTEMA} más el ayudante en ${AYUDANTE_SNAPS}. Las unidades:"
         while IFS= read -r unidad; do
             log_plain ""
@@ -113,8 +112,8 @@ instalar_servicio() {
         renderizar "${QULLQA_DIR}/systemd/${unidad}.in" > "${destino}/${unidad}"
     done < <(unidades_usuario)
     systemctl --user daemon-reload
-    systemctl --user enable --now "${UNIDAD_VIGIA}.service" "${UNIDAD_LIMPIAR}.timer"
-    log_ok "instalado: ${UNIDAD_VIGIA}.service y ${UNIDAD_LIMPIAR}.timer (${CALENDARIO_LIMPIAR})."
+    systemctl --user enable --now "${UNIDAD_LIMPIAR}.timer" "${UNIDAD_AVISO}.timer"
+    log_ok "instalado: ${UNIDAD_LIMPIAR}.timer (${CALENDARIO_LIMPIAR}) y ${UNIDAD_AVISO}.timer (${CALENDARIO_AVISO})."
 
     # --- del sistema (pide root) --------------------------------------------
     if [ "$(id -u)" -ne 0 ] && [ ! -t 0 ] && ! sudo -n true 2>/dev/null; then
@@ -136,7 +135,7 @@ instalar_servicio() {
 # Arguments: $1 aplicar (true/false).
 desinstalar_servicio() {
     local aplicar="$1" unidad puesto=0
-    log_section "Desinstalar ${UNIDAD_VIGIA}, ${UNIDAD_LIMPIAR} y ${UNIDAD_SNAPS}"
+    log_section "Desinstalar ${UNIDAD_LIMPIAR}, ${UNIDAD_AVISO} y ${UNIDAD_SNAPS}"
     while IFS= read -r unidad; do
         [ -f "$(ruta_unidad "$unidad")" ] && puesto=1
     done < <(unidades_usuario; unidades_sistema)
@@ -149,7 +148,7 @@ desinstalar_servicio() {
         log_info "para hacerlo: qullqa desinstalar --aplicar"
         return 0
     fi
-    systemctl --user disable --now "${UNIDAD_VIGIA}.service" "${UNIDAD_LIMPIAR}.timer" 2>/dev/null || true
+    systemctl --user disable --now "${UNIDAD_LIMPIAR}.timer" "${UNIDAD_AVISO}.timer" 2>/dev/null || true
     while IFS= read -r unidad; do
         rm -f "$(ruta_unidad "$unidad")"
     done < <(unidades_usuario)

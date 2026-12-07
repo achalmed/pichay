@@ -5,9 +5,10 @@
 #  inicializa el logger, valida lo que el subcomando necesita y lo ejecuta. La lógica vive en lib/.
 #  Todo simula salvo --aplicar.
 #
-#  Oficios (2026-12-07): «espacio» (qué retirar) y «vigía» (qué mirar y avisar). Vienen de
-#  script_limpiar_caches, script_snaps_viejos y script_alerta_ram, que hacían lo mismo por separado.
-#  En la fase siguiente entran «copia» e «integridad», hoy en meta/respaldos.
+#  Un solo oficio: el espacio en disco —qué lo llena, qué retirar y avisar antes de que se acabe—.
+#  Viene de unir script_limpiar_caches y script_snaps_viejos, de scripts-linux, que hacían lo mismo
+#  con distinto permiso. La alerta de RAM no está aquí: es otro oficio (scripts-linux/script_alerta_ram),
+#  y los respaldos son otro proyecto.
 set -euo pipefail
 
 # --- Raíz del programa (funciona desde cualquier CWD y desde un enlace) ----
@@ -20,11 +21,7 @@ source "${QULLQA_DIR}/config.sh"
 source "${QULLQA_DIR}/lib/logger.sh"
 source "${QULLQA_DIR}/lib/entradas.sh"
 source "${QULLQA_DIR}/lib/snaps.sh"
-source "${QULLQA_DIR}/lib/memoria.sh"
 source "${QULLQA_DIR}/lib/vigia.sh"
-source "${QULLQA_DIR}/lib/vigia_ram.sh"
-source "${QULLQA_DIR}/lib/ventana.sh"
-source "${QULLQA_DIR}/lib/cierre.sh"
 source "${QULLQA_DIR}/lib/validator.sh"
 source "${QULLQA_DIR}/lib/cli.sh"
 source "${QULLQA_DIR}/lib/servicio.sh"
@@ -39,26 +36,18 @@ main() {
 
     # --- FASE 3: Validar lo que el subcomando necesita ---------------------
     case "${OPT_SUBCOMANDO}" in
-        estado)        validate_binarios; validate_entradas; validate_niveles; validate_bleachbit ;;
-        limpiar)       validate_binarios; validate_entradas; validate_niveles; validate_bleachbit ;;
-        vigilar)       validate_meminfo; validate_niveles; validate_aviso; validate_cierre ;;
-        probar)        validate_meminfo; validate_niveles; validate_aviso ;;
-        avisar)        validate_niveles; validate_aviso ;;
-        cerrar)        validate_meminfo; validate_cierre ;;
-        apps)          validate_meminfo ;;
-        instalar)      validate_entradas; validate_niveles; validate_plantillas ;;
-        desinstalar)   validate_plantillas ;;
+        estado|limpiar) validate_binarios; validate_entradas; validate_niveles; validate_bleachbit ;;
+        avisar|probar)  validate_niveles; validate_aviso ;;
+        instalar)       validate_entradas; validate_niveles; validate_plantillas ;;
+        desinstalar)    validate_plantillas ;;
     esac
 
     # --- FASE 4: Ejecutar ---------------------------------------------------
     case "${OPT_SUBCOMANDO}" in
         estado)        mostrar_estado ;;
         limpiar)       limpiar "${OPT_APLICAR}" "${OPT_SI}" ;;
-        vigilar)       vigilar ;;
-        probar)        probar_niveles ;;
         avisar)        avisar_disco ;;
-        cerrar)        abrir_cierre "$(ram_pct)" ;;
-        apps)          apps_abiertas ;;
+        probar)        probar_niveles ;;
         instalar)      instalar_servicio "${OPT_APLICAR}" ;;
         desinstalar)   desinstalar_servicio "${OPT_APLICAR}" ;;
     esac

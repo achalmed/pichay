@@ -7,13 +7,14 @@
 #  siguiente) las copias. Tras cambiar un calendario o un umbral:
 #      qullqa instalar --aplicar
 #
-#  Viene de la unión de tres suites de scripts-linux que hacían lo mismo por
-#  separado (2026-12-07, decisión §1 de docs/decisiones.md):
-#    · script_limpiar_caches  → el oficio «espacio» (cachés del home)
-#    · script_snaps_viejos    → una entrada más del mismo oficio, con ayudante root
-#    · script_alerta_ram      → el oficio «vigía», ahora con dos recursos
-#  Los nombres llevan sufijo (_LIMPIAR, _SNAPS, _RAM, _DISCO) porque las tres
-#  usaban UNIDAD, CALENDARIO y NIVELES para cosas distintas.
+#  Viene de la unión de dos suites de scripts-linux que hacían lo mismo por
+#  separado (2026-12-07, scripts-linux/docs/decisiones.md §3.8):
+#    · script_limpiar_caches  → las entradas de la carpeta de inicio
+#    · script_snaps_viejos    → una entrada más, con ayudante root
+#  Las dos usaban UNIDAD y CALENDARIO para cosas distintas, de ahí los sufijos.
+#  La alerta de RAM NO está aquí y no vuelve: vigilar la memoria y liberar disco
+#  son oficios distintos (decisión del autor, 2026-12-07). Vive en
+#  scripts-linux/script_alerta_ram.
 # =============================================================================
 
 # --- Raíz del workspace (core/env.sh), sin rutas de máquina ----------------
@@ -25,54 +26,32 @@ source "$_d/core/env.sh"; unset _d
 # =============================================================================
 #  1. Unidades de systemd
 # =============================================================================
-# Tres, no las cuatro de antes. El vigía era un servicio residente (RAM) y además
-# había un timer aparte que solo miraba el disco cada media hora: como el residente
-# ya está despierto, mira el disco en su propio bucle y ese timer sobra.
-UNIDAD_VIGIA="qullqa-vigia"        # servicio de usuario, residente: RAM y disco
+# Tres timers, ninguno residente. El disco se llena en horas, así que mirarlo cada
+# INTERVALO_DISCO basta y no hace falta un proceso despierto gastando RAM.
+UNIDAD_AVISO="qullqa-aviso"        # timer de usuario: mira el disco y avisa si está bajo el umbral
 UNIDAD_LIMPIAR="qullqa-limpiar"    # timer de usuario: las cachés del home
 UNIDAD_SNAPS="qullqa-snaps"        # timer del SISTEMA: /var/lib/snapd (pide root)
 
 CALENDARIO_LIMPIAR="weekly"
 RETRASO_AZAR_LIMPIAR="2h"          # RandomizedDelaySec: no coincide con el arranque ni con otras tareas
 CALENDARIO_SNAPS="weekly"
+CALENDARIO_AVISO="*:0/30"   # cada media hora: solo mira el espacio libre, no borra nada
+RETRASO_AZAR_AVISO="2m"
 RETRASO_AZAR_SNAPS="1h"
 
 CARPETA_UNIDADES_SISTEMA="/etc/systemd/system"       # las de root no van en la carpeta de inicio
 AYUDANTE_SNAPS="/usr/local/sbin/qullqa-snaps"        # copia autónoma de sbin/qullqa-snaps
 
 # =============================================================================
-#  2. El vigía: dos recursos, un solo aviso
+#  2. El aviso de disco
 # =============================================================================
-# Antes eran dos programas con la misma mecánica (umbral → notify-send → paplay):
-# uno miraba la RAM y otro el disco. Ahora es uno con dos listas de niveles.
 # Urgencia de notify-send: «critical» se queda hasta que la cierras; «normal» se
 # cierra sola tras NOTIF_DURACION_MS. En Plasma «low» no muestra ventana.
 # Los sonidos se buscan en DIR_SONIDOS; «-» es sin sonido.
 
-# --- RAM: se llena en segundos, por eso el vigía es residente --------------
-# El porcentaje sale de MemAvailable (lo que las apps pueden pedir de verdad),
-# no de MemFree, que la caché de disco deja casi siempre baja.
-UMBRAL_RAM=90          # desde aquí empieza a avisar
-REARME_RAM=87          # bajo esto se da por normal y la alarma vuelve a quedar lista (histéresis)
-INTERVALO_RAM=2        # segundos entre mediciones (sin swap la RAM puede llenarse en segundos)
-
-# "desde_%|sonido|urgencia|repetir_cada_s|acción", de mayor a menor. El último
-# debe empezar en UMBRAL_RAM. Acción «cerrar» abre la lista de apps (MODO_CIERRE).
-# La lista se abre en el primer nivel «cerrar» (92 %): al 95 % puede no dar tiempo.
-NIVELES_RAM=(
-    "95|dialog-error-critical.oga|critical|15|cerrar"
-    "92|battery-caution.oga|critical|30|cerrar"
-    "${UMBRAL_RAM}|message-attention.oga|normal|60|-"
-)
-
-# Si entre dos mediciones la RAM sube SUBIDA_RAPIDA puntos o más y ya está en
-# SUBIDA_DESDE % o más, se abre la lista sin esperar a los niveles.
-SUBIDA_RAPIDA=3
-SUBIDA_DESDE=85
-
 # --- Disco: se llena en horas, basta mirarlo de vez en cuando --------------
 UMBRAL_LIBRE_GB=15     # desde aquí empieza a avisar
-INTERVALO_DISCO=1800   # segundos entre miradas al disco, dentro del bucle del vigía (media hora)
+INTERVALO_DISCO=1800   # informativo: lo que de verdad marca el ritmo es CALENDARIO_AVISO
 
 # "libre_GB_o_menos|sonido|urgencia", de más grave a menos. El último debe ser UMBRAL_LIBRE_GB.
 NIVELES_DISCO=(
@@ -81,36 +60,12 @@ NIVELES_DISCO=(
     "${UMBRAL_LIBRE_GB}|-|normal"
 )
 
-# --- Cómo suena y cómo se ve (común a los dos recursos) --------------------
+# --- Cómo suena y cómo se ve ----------------------------------------------
 DIR_SONIDOS="/usr/share/sounds/ocean/stereo"   # tema de sonidos de Plasma 6 (1–1,5 s cada uno)
 NOMBRE_APP="Qullqa"
 NOTIF_DURACION_MS=15000        # cuánto dura en pantalla la de urgencia normal
-NOTIF_ID_DISCO=70031           # id fijo: cada aviso de disco reemplaza al anterior y no se apilan
-TOP_APPS=3                     # cuántas apps listar en la notificación de RAM
-
-# Volumen (% que se pasa a paplay; no toca el volumen del sistema).
-# El aviso de disco usa VOLUMEN a secas. El de RAM escala: crece en línea recta de
-# VOL_MIN (en UMBRAL_RAM) a VOL_MAX (en VOL_TOPE_PCT), y cada aviso repetido sin
-# que la RAM baje suma VOL_PASO y repite el sonido una vez más (hasta SONIDO_VECES_MAX).
-VOLUMEN=80
-VOL_MIN=50
-VOL_MAX=100
-VOL_TOPE_PCT=98
-VOL_PASO=10
-SONIDO_VECES_MAX=3
-
-# --- Cerrar apps cuando la RAM aprieta -------------------------------------
-# lista    — ventana con tus apps abiertas y su RAM; marcas las que quieres cerrar
-# ventanas — abre la Vista general de KWin (todas las ventanas; se cierran con la X)
-MODO_CIERRE="lista"
-LISTA_VIVA=true                # la lista se actualiza sola (lib/lista_viva.py, PyQt6); false o sin PyQt6: kdialog fija
-LISTA_PYTHON="/usr/bin/python3"  # el del sistema: trae PyQt6 (python3-pyqt6), que la ventana viva necesita
-LISTA_CADA_APPS=2              # s entre lecturas de la RAM de cada app (la RAM total, cada segundo)
-CIERRE_ESPERA=300              # s antes de volver a abrir la lista si la descartaste y la RAM sigue alta
-VENTANA_ENCIMA=true            # la lista aparece encima de las demás ventanas y con el foco (KWin)
-APPS_MIN_MB=50                 # en la lista solo apps que usen al menos esto
-# Apps que nunca se ofrecen para cerrar (patrón de bash sobre el id de la app).
-EXCLUIR_CIERRE=("org.kde.kdeconnect*" "org.kde.discover.notifier" "geoclue*" "org.kde.kwalletd*")
+NOTIF_ID_DISCO=70031           # id fijo: cada aviso reemplaza al anterior y no se apilan
+VOLUMEN=80                     # % que se pasa a paplay; no toca el volumen del sistema
 
 # =============================================================================
 #  3. El espacio: qué se retira

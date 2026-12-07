@@ -9,10 +9,15 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 
 ## Reglas que no se negocian
 
-- **Un programa, no una colección.** Este repo nació de unir tres suites que hacían el mismo oficio con distinta
-  ropa, porque el autor pidió «uno solo pero completo». No se añade un `script_*/` nuevo: lo que llegue entra como
-  **oficio** (un `lib/<oficio>.sh` y sus subcomandos) o como **entrada** de `ENTRADAS`. Si algo no cabe en ninguno
-  de los dos, probablemente no es de este programa.
+- **Un programa, un oficio: el espacio en disco.** Este repo nació de unir dos suites que hacían lo mismo con
+  distinto permiso, porque el autor pidió «uno solo pero completo». Lo que llegue entra como **entrada** de
+  `ENTRADAS` (algo que ocupa y se puede retirar); si no cabe ahí, probablemente no es de este programa.
+- **Lo que NO entra, y no es pendiente sino decisión** (del autor, 2026-12-07):
+  **la alerta de RAM** (vive en `scripts-linux/script_alerta_ram`) y **los respaldos** (proyecto aparte). Estuvieron
+  aquí unas horas y salieron. La razón vale para lo próximo que se proponga meter: la presión de RAM se resuelve
+  cerrando aplicaciones *ahora* y obliga a un proceso despierto; el disco lleno se resuelve limpiando y basta
+  mirarlo cada media hora; una copia no se parece a ninguno de los dos. Distinto disparador, distinta respuesta,
+  distinta urgencia. No se rediscute.
 - **Una sola puerta por cosa.** Un logger, un `cli.sh`, un `validator.sh`, un `servicio.sh`, un `config`. Si hace
   falta repetir una función para un oficio nuevo, se generaliza la que hay (normativa 3.12: nunca dos puertas al
   mismo código).
@@ -30,6 +35,8 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 - **Los dos ámbitos no se mezclan.** `qullqa-limpiar` corre como tú y toca la carpeta de inicio;
   `qullqa-snaps` corre como root y toca `/var`. La unidad de root usa `--solo snaps` justamente para no resolver
   rutas de usuario siendo root (si no, `DIR_CACHE` sería la de `/root`).
+- **Ningún timer es residente.** Si alguna vez hace falta vigilar algo que cambia en segundos, eso es señal de que
+  pertenece a otro programa, no de que este deba quedarse despierto.
 
 ## Cómo se verifica un cambio
 
@@ -37,7 +44,6 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 # desde ~/Documents/qullqa
 tests/run.sh
 bash -n main.sh; for f in lib/*.sh config.sh sbin/*; do bash -n "$f"; done
-/usr/bin/python3 -m py_compile lib/lista_viva.py
 main.sh estado          # solo lee
 main.sh limpiar         # simula
 main.sh instalar        # simula: imprime las cinco unidades ya renderizadas
@@ -54,6 +60,9 @@ instaladas no se editan a mano; se regeneran).
 - **`bytes_de()` existe dos veces en la historia.** La de `lib/entradas.sh` recibe una ruta; la que venía de
   `snaps_viejos` recibía nombre y revisión. Al unir se renombró a `snaps_viejos_rutas()`, que devuelve **rutas**
   para que entre en el motor común. No reintroducir la otra forma.
+- **Las pruebas son `unittest`, no `pytest`.** A propósito: `tests/run.sh` usa pytest si está y cae a unittest si
+  no. El 2026-12-07 una migración de conda dejó la máquina sin pytest en ningún intérprete, y eso no debe impedir
+  verificar nada.
 - **`--solo` con un id inexistente sale 2 a propósito.** Si solo avisara, el timer saldría 0 sin haber limpiado:
   la forma perfecta de no enterarse de nada.
 - **El `informe` del aviso de disco es el silencioso.** `avisar_disco` llama a `informe_silencioso` y no a
@@ -69,10 +78,11 @@ instaladas no se editan a mano; se regeneran).
 
 | hoy | antes, en `scripts-linux` |
 |---|---|
-| `main.sh`, `lib/{cli,logger,validator,servicio,entradas}.sh` | `script_limpiar_caches` |
+| `main.sh`, `config.sh`, `lib/{cli,logger,validator,servicio,entradas,vigia}.sh` | `script_limpiar_caches` |
 | `lib/snaps.sh`, `sbin/qullqa-snaps` | `script_snaps_viejos` |
-| `lib/{vigia_ram,memoria,ventana,cierre,lista_viva.py}`, `kwin/` | `script_alerta_ram` |
-| `lib/vigia.sh` | la mitad común del aviso de disco de la primera y de la alerta de la tercera |
 
-La historia de las tres está en este repo (`git log --follow`): entraron con `git subtree split`, así que la cadena
-de custodia se conserva (N 10.11). La etiqueta del corte, en `scripts-linux`: `antes-unificar-qullqa-2026-12-07`.
+`script_alerta_ram` estuvo aquí entre el commit `f509021` y el día siguiente, y volvió a `scripts-linux` por decisión
+del autor; su historia está en los dos repos.
+
+La historia entró con `git subtree split`, así que la cadena de custodia se conserva (N 10.11). La etiqueta del
+corte, en `scripts-linux`: `antes-unificar-qullqa-2026-12-07`.

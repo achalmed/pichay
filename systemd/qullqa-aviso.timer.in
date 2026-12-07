@@ -1,0 +1,13 @@
+# qullqa-aviso.timer.in — plantilla; la renderiza «qullqa instalar». El calendario, en config.sh.
+# Un timer y no un servicio residente: el disco se llena en horas, así que no hay que estar despierto
+# para verlo. (La RAM sí, y por eso es otro oficio: scripts-linux/script_alerta_ram.)
+[Unit]
+Description=Qullqa: mira cada cierto tiempo cuánto disco queda libre
+
+[Timer]
+OnCalendar=@CALENDARIO_AVISO@
+RandomizedDelaySec=@RETRASO_AZAR_AVISO@
+Persistent=true
+
+[Install]
+WantedBy=timers.target

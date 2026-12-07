@@ -57,54 +57,7 @@ validate_niveles() {
             log_warn "no existe el sonido ${DIR_SONIDOS}/${sonido} (revisa NIVELES_DISCO): ese nivel avisará sin sonido."
         fi
     done
-    # lo mismo para la RAM: el último nivel debe empezar en UMBRAL_RAM
-    if [ "${#NIVELES_RAM[@]}" -eq 0 ]; then
-        log_error "NIVELES_RAM está vacía en config.sh: el aviso no tendría umbral."
-        exit 5
-    fi
-    ultimo="${NIVELES_RAM[$(( ${#NIVELES_RAM[@]} - 1 ))]}"
-    IFS='|' read -r desde _ _ _ _ <<<"$ultimo"
-    if [ "$desde" != "${UMBRAL_RAM}" ]; then
-        log_error "el último nivel de NIVELES_RAM empieza en ${desde}% y UMBRAL_RAM es ${UMBRAL_RAM}."
-        falta=1
-    fi
-    if [ "${REARME_RAM}" -ge "${UMBRAL_RAM}" ]; then
-        log_error "REARME_RAM (${REARME_RAM}) debe ser menor que UMBRAL_RAM (${UMBRAL_RAM}): si no, la alarma no se rearma."
-        falta=1
-    fi
-    for nivel in "${NIVELES_RAM[@]}"; do
-        IFS='|' read -r desde sonido _ _ _ <<<"$nivel"
-        if [ "$sonido" != - ] && [ ! -f "${DIR_SONIDOS}/${sonido}" ]; then
-            log_warn "no existe el sonido ${DIR_SONIDOS}/${sonido} (revisa NIVELES_RAM): ese nivel avisará sin sonido."
-        fi
-    done
     [ "$falta" -eq 0 ] || exit 5
-    return 0
-}
-
-# --- validate_meminfo() ----------------------------------------------------
-# Sin MemAvailable (kernel < 3.14) el porcentaje de RAM no se puede calcular bien.
-validate_meminfo() {
-    if ! grep -q '^MemAvailable:' /proc/meminfo 2>/dev/null; then
-        log_error "/proc/meminfo no tiene MemAvailable: el vigía necesita Linux 3.14 o posterior."
-        exit 5
-    fi
-    return 0
-}
-
-# --- validate_cierre() -----------------------------------------------------
-# MODO_CIERRE=lista necesita PyQt6 en LISTA_PYTHON (lista viva) o kdialog; ventanas, busctl.
-# Si falta, avisa y sigue: el aviso sonoro no depende de esto.
-validate_cierre() {
-    local bin=kdialog
-    [ "${MODO_CIERRE}" = ventanas ] && bin=busctl
-    if [ "${MODO_CIERRE}" != ventanas ] && lista_viva_disponible; then return 0; fi
-    if [ "${MODO_CIERRE}" != ventanas ] && [ "${LISTA_VIVA}" = true ]; then
-        log_warn "${LISTA_PYTHON} no tiene PyQt6 (python3-pyqt6): la lista no se actualizará sola; uso kdialog."
-    fi
-    if ! command -v "$bin" &>/dev/null; then
-        log_warn "falta «${bin}»: sin él no se podrá mostrar la lista para cerrar apps (MODO_CIERRE=${MODO_CIERRE})."
-    fi
     return 0
 }
 
@@ -154,7 +107,8 @@ validate_bleachbit() {
 # --- validate_plantillas() -------------------------------------------------
 validate_plantillas() {
     local f
-    for f in "${UNIDAD_VIGIA}.service.in" "${UNIDAD_LIMPIAR}.service.in" "${UNIDAD_LIMPIAR}.timer.in" \
+    for f in "${UNIDAD_LIMPIAR}.service.in" "${UNIDAD_LIMPIAR}.timer.in" \
+             "${UNIDAD_AVISO}.service.in" "${UNIDAD_AVISO}.timer.in" \
              "${UNIDAD_SNAPS}.service.in" "${UNIDAD_SNAPS}.timer.in"; do
         if [ ! -f "${QULLQA_DIR}/systemd/${f}" ]; then
             log_error "no existe ${QULLQA_DIR}/systemd/${f}."

@@ -2,18 +2,18 @@
 tipo: readme
 estado: activo
 ---
-# qullqa/ — el cuidado del disco: qué lo llena, qué lo vigila y (pronto) las copias
+# qullqa/ — el espacio en disco: qué lo llena, qué retirar y avisar a tiempo
 
 <!-- suite:inicio -->
 **Suite `qullqa`** · objetivo *sistema* · estado *activo* · bash · interfaz cli
 
-retira lo que llena el disco (cachés del home, paquetes por versión, runtimes de flatpak, papelera y revisiones viejas de snaps) y vigila la RAM y el espacio libre con un solo aviso por KDE
+retira lo que llena el disco (cachés del home, paquetes por versión, runtimes de flatpak, papelera y revisiones viejas de snaps) y avisa por KDE antes de que se acabe el espacio
 
 - Escribe en: archivos, sistema · simula por defecto: sí
-- Entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps, /proc/meminfo y df de $HOME; qué se retira y qué no, en config.sh
-- Depende de: core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»), python3-pyqt6 (solo la lista viva para cerrar apps)
-- Timer: `qullqa-vigia.service (residente), qullqa-limpiar.timer (semanal, usuario), qullqa-snaps.timer (semanal, sistema)`
-- Nota: nace el 2026-12-07 de unir script_limpiar_caches, script_snaps_viejos y script_alerta_ram de scripts-linux, que repetían el mismo oficio; en la fase siguiente entran «copia» e «integridad», hoy en meta/respaldos
+- Entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps y df de $HOME; qué se retira y qué no, en config.sh
+- Depende de: core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»)
+- Timer: `qullqa-limpiar.timer (semanal, usuario), qullqa-aviso.timer (cada media hora, usuario), qullqa-snaps.timer (semanal, sistema)`
+- Nota: nace el 2026-12-07 de unir script_limpiar_caches y script_snaps_viejos de scripts-linux, que repetían el mismo oficio con distinto permiso. La alerta de RAM NO entra (decisión del autor: vigilar memoria y liberar disco son oficios distintos) y sigue en scripts-linux/script_alerta_ram; los respaldos tampoco, son un proyecto aparte
 
 Comandos:
 
@@ -34,57 +34,55 @@ Suites de esta carpeta (1); índice global en `meta/INDICE_SCRIPTS.md`. Patrón:
 
 | Suite | Carpeta | Objetivo | Escribe en | Simula | Timer | Estado | Patrón |
 |---|---|---|---|---|---|---|---|
-| `qullqa` | [qullqa](./) | sistema | archivos, sistema | sí | qullqa-vigia.service (residente), qullqa-limpiar.timer (semanal, usuario), qullqa-snaps.timer (semanal, sistema) | activo | `MCL` |
+| `qullqa` | [qullqa](./) | sistema | archivos, sistema | sí | qullqa-limpiar.timer (semanal, usuario), qullqa-aviso.timer (cada media hora, usuario), qullqa-snaps.timer (semanal, sistema) | activo | `MCL` |
 
 <sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-12-07); no se edita a mano.</sub>
 <!-- suites:fin -->
 
-*Qullqa* es el depósito donde el Tawantinsuyu guardaba el abasto para los años malos. Este programa hace lo mismo
-con el disco de la máquina: **retira lo que lo llena**, **vigila lo que queda** y, desde la fase siguiente, **guarda
-las copias**.
+Mantiene el disco con sitio: **retira lo que lo llena** y **avisa antes de que se acabe**.
 
-Nace el 2026-12-07 de unir tres suites de `scripts-linux` que hacían el mismo oficio por separado
-(`script_limpiar_caches`, `script_snaps_viejos` y `script_alerta_ram`); las tres entraron con su historia.
+Nace el 2026-12-07 de unir dos suites de `scripts-linux` que hacían el mismo oficio y solo se diferenciaban en el
+permiso —`script_limpiar_caches`, que limpia la carpeta de inicio, y `script_snaps_viejos`, que necesita root para
+`/var/lib/snapd`—; las dos entraron con su historia.
+
+**Lo que no es suyo, y por qué.** La alerta de RAM se quedó en `scripts-linux/script_alerta_ram` y los respaldos son
+un proyecto aparte. No es casualidad ni pendiente: son oficios distintos. La presión de RAM se resuelve cerrando
+aplicaciones *ahora* y hay que estar despierto para verla; el disco lleno se resuelve limpiando y basta mirarlo cada
+media hora; y una copia no se parece a ninguno de los dos. Distinto disparador, distinta respuesta, distinta urgencia.
 
 ## Qué es
 
 Dos oficios hoy, dos más en camino:
 
-| oficio | qué hace | estado |
-|---|---|---|
-| **espacio** | retira lo regenerable que vuelve a crecer: cachés del home, paquetes por versión, runtimes de flatpak sin usar, la papelera y las revisiones viejas de los snaps | activo |
-| **vigía** | mira la RAM cada 2 s y el disco cada 30 min, y avisa por KDE cuando pasan de su umbral | activo |
-| copia | el espejo diario al SSD y la copia en la nube | viene de `meta/respaldos` |
-| integridad | manifiesto de sumas, `git fsck` con bundles e integridad de las bases SQLite | viene de `meta/respaldos` |
+| qué | cómo |
+|---|---|
+| **retirar** | lo regenerable que vuelve a crecer: cachés del home, paquetes por versión, runtimes de flatpak sin usar, la papelera y las revisiones viejas de los snaps, cada cosa con su umbral de tamaño y de antigüedad |
+| **avisar** | mira el espacio libre cada media hora y notifica por KDE cuando baja del umbral, diciendo cuánto se liberaría |
 
 ## Uso
 
 ```bash
-main.sh estado                    # disco, RAM, qué liberaría cada entrada y las unidades. Solo lee
+main.sh estado                    # el disco, qué liberaría cada entrada y los timers. Solo lee
 main.sh limpiar                   # simula: dice qué retiraría y cuánto liberaría
 main.sh limpiar --aplicar         # lo retira de verdad (pregunta, salvo con --si)
-main.sh limpiar --solo snaps      # solo esa entrada; así corre la unidad del sistema
-main.sh avisar                    # mira el disco una vez y avisa si está bajo el umbral
-main.sh probar                    # lanza un aviso de cada nivel, para oírlos y verlos
-main.sh apps                      # tus apps abiertas y la RAM de cada una
-main.sh cerrar                    # abre la lista para cerrar apps
-main.sh instalar --aplicar        # pone las tres unidades (la de snaps pide sudo)
+main.sh limpiar --solo snaps      # solo esa entrada; así corre el timer del sistema
+main.sh avisar                    # mira el disco y avisa si está bajo el umbral
+main.sh probar                    # lanza un aviso de cada nivel, para oírlo y verlo
+main.sh instalar --aplicar        # pone los tres timers (el de snaps pide sudo)
 main.sh desinstalar --aplicar
 ```
 
-**Todo simula salvo `--aplicar`.** Los subcomandos que solo leen (`estado`, `avisar`, `probar`, `apps`, `cerrar`,
-`vigilar`) rechazan `--aplicar`, para que una orden de más no engañe.
+**Todo simula salvo `--aplicar`.** Los subcomandos que solo leen (`estado`, `avisar`, `probar`) rechazan `--aplicar`, para que una orden de más no engañe.
 
-## Las tres unidades
+## Los tres timers
 
 | unidad | ámbito | cuándo | qué hace |
 |---|---|---|---|
-| `qullqa-vigia.service` | usuario, **residente** | siempre | RAM cada `INTERVALO_RAM` s; disco cada `INTERVALO_DISCO` s |
-| `qullqa-limpiar.timer` | usuario | `CALENDARIO_LIMPIAR` (semanal) | las entradas de la carpeta de inicio |
+| `qullqa-limpiar.timer` | usuario | `CALENDARIO_LIMPIAR` (semanal) | retira las entradas de la carpeta de inicio |
+| `qullqa-aviso.timer` | usuario | `CALENDARIO_AVISO` (cada media hora) | mira el espacio libre y avisa; solo lee |
 | `qullqa-snaps.timer` | **sistema** (root) | `CALENDARIO_SNAPS` (semanal) | `/var/lib/snapd/snaps`, por el ayudante de `sbin/` |
 
-Antes eran cuatro: había un timer aparte que solo miraba el disco cada media hora. Como el vigía ya está despierto
-por la RAM, mira el disco en su propio bucle y ese timer desapareció.
+Ninguno es residente: el disco se llena en horas, así que no hay que estar despierto para verlo.
 
 La de snaps es del sistema porque `/var/lib/snapd` no es de la carpeta de inicio. Esa es la única diferencia real
 entre «limpiar cachés» y «limpiar snaps»: el permiso, no el oficio. Por eso es una entrada más y no un programa
@@ -101,7 +99,7 @@ Todo en `config.sh`, y después `main.sh instalar --aplicar`:
   borrar algo que esté dentro de una protegida y algo que contenga una protegida. Están ahí los entornos conda, el
   archivo fotográfico, las transcripciones de sesiones, la sede de los respaldos y **todo lo sensible** (diario,
   personal, despacho, registro docente, herramientas personales y la autoauditoría).
-- **`NIVELES_RAM` y `NIVELES_DISCO`** — desde qué umbral avisa, con qué sonido y con qué urgencia.
+- **`NIVELES_DISCO`** — desde qué umbral avisa, con qué sonido y con qué urgencia.
 - **`BLEACHBIT_A_MANO`** — lo que BleachBit puede limpiar y el timer **no** corre, con el motivo. `estado` dice
   cuánto liberaría cada grupo y la orden para hacerlo a mano.
 
@@ -120,8 +118,8 @@ python3 ../core/archivos.py validar qullqa
 
 ## Límite honesto
 
-- **El vigía necesita sesión gráfica.** Sin ella, `notify-send` y `paplay` fallan en silencio y el aviso se pierde;
-  el bucle sigue corriendo y la limpieza no depende de eso.
+- **El aviso necesita sesión gráfica.** Sin ella, `notify-send` y `paplay` fallan en silencio y el aviso se pierde;
+  la limpieza no depende de eso y sigue corriendo.
 - **La entrada `snaps` no se puede retirar desde el timer de usuario**: pide root. El informe la cuenta igual, para
   que `estado` diga lo que hay aunque hoy no se pueda tocar, y la retira `qullqa-snaps.timer`.
 - **BleachBit decide sus propias rutas**, así que la lista `NUNCA` no lo alcanza. Lo que se le prohíbe va en

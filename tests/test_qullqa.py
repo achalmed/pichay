@@ -83,7 +83,7 @@ class Qullqa(unittest.TestCase):
 
     # --- que la CLI no engañe ------------------------------------------------
     def test_aplicar_no_vale_con_los_que_solo_leen(self):
-        for sub in ("estado", "avisar", "apps"):
+        for sub in ("estado", "avisar"):
             with self.subTest(sub=sub):
                 r = self.correr(sub, "--aplicar")
                 self.assertEqual(r.returncode, 2, f"{sub} --aplicar debería salir 2")

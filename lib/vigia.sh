@@ -1,29 +1,20 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  lib/vigia.sh — El vigía: lo común a los dos recursos, y el disco
+#  lib/vigia.sh — El aviso de disco: cuánto queda libre y cómo se hace ver
 # =============================================================================
 #
-#  Antes esto estaba escrito dos veces: script_alerta_ram vigilaba la RAM y
-#  script_limpiar_caches (lib/aviso.sh) vigilaba el disco, cada uno con su
-#  propio sonar(), su notificar() y su elegir_nivel(). Su comentario lo decía:
-#  «Mismo trato que script_alerta_ram le da a la RAM». Ahora es uno.
+#  El disco se llena en horas, no en segundos: no hace falta un proceso vivo,
+#  basta un timer que mire cada cierto tiempo (CALENDARIO_AVISO). Así no hay
+#  nada residente gastando RAM —que es, además, por lo que la alerta de RAM es
+#  un oficio aparte y vive en scripts-linux/script_alerta_ram—.
 #
-#  Lo que sigue siendo distinto, y por qué:
-#    · La RAM se llena en segundos, así que se mira cada INTERVALO_RAM s y el
-#      vigía tiene que estar despierto (servicio residente, lib/vigia_ram.sh).
-#    · El disco se llena en horas: basta mirarlo cada INTERVALO_DISCO s. Antes
-#      eso pedía un timer aparte; como el vigía ya está despierto por la RAM,
-#      lo mira en su propio bucle y ese timer desapareció.
-#    · El aviso de disco no guarda estado entre miradas: su notificación lleva
-#      id fijo (NOTIF_ID_DISCO) y cada aviso reemplaza al anterior.
+#  Por eso tampoco hay estado entre pasadas: la notificación lleva id fijo
+#  (NOTIF_ID_DISCO) y cada aviso reemplaza al anterior en vez de apilarse.
+#  Nada se escribe en disco.
 # =============================================================================
 
-# Nivel elegido por elegir_nivel_ram() / elegir_nivel_disco()
-NIVEL_DESDE=0; NIVEL_SONIDO=""; NIVEL_URGENCIA=""; NIVEL_REPETIR=0; NIVEL_ACCION="-"
-
-# =============================================================================
-#  Común a los dos recursos
-# =============================================================================
+# Nivel elegido por elegir_nivel_disco()
+NIVEL_DESDE=0; NIVEL_SONIDO=""; NIVEL_URGENCIA=""
 
 # --- sonar() ---------------------------------------------------------------
 # Arguments: $1 archivo en DIR_SONIDOS («-» para no sonar), $2 volumen % (por
@@ -53,10 +44,6 @@ notificar() {
     [ "$2" = normal ] && duracion=(-t "${NOTIF_DURACION_MS}")
     notify-send -p -r "$1" -a "${NOMBRE_APP}" -u "$2" "${duracion[@]}" -i "$3" "$4" "$5" 2>/dev/null || echo 0
 }
-
-# =============================================================================
-#  El disco
-# =============================================================================
 
 # --- libre_bytes() ---------------------------------------------------------
 # Output: bytes libres en el sistema de archivos donde vive la carpeta de inicio.
@@ -113,7 +100,7 @@ avisar_disco() {
 # --- mostrar_estado() ------------------------------------------------------
 # Lo que antes había que pedir a tres programas distintos. Solo lee.
 mostrar_estado() {
-    local libre pct ram unidad activo calendario
+    local libre pct unidad activo calendario
     log_section "Disco"
     libre="$(libre_bytes)"; pct="$(usado_pct)"
     log_summary_row "Libre" "$(formato "$libre") (${pct}% usado)"
@@ -123,25 +110,13 @@ mostrar_estado() {
         log_summary_row "Aviso" "no (empieza bajo ${UMBRAL_LIBRE_GB} GB libres)"
     fi
 
-    log_section "RAM"
-    ram=$(ram_pct)
-    log_summary_row "Usada" "${ram}% ($(formato_gb "$(ram_usada_mb)"))"
-    if elegir_nivel_ram "$ram"; then
-        log_summary_row "Nivel" "${NIVEL_URGENCIA} · ${NIVEL_SONIDO} · volumen $(volumen_para "$ram")%"
-    else
-        log_summary_row "Nivel" "sin aviso (empieza en ${UMBRAL_RAM}%)"
-    fi
-    if ! swapon --noheadings 2>/dev/null | grep -q .; then
-        log_warn "no hay swap: si la RAM se llena, el kernel cierra procesos sin aviso."
-    fi
-
     log_section "Lo que se puede retirar"
     informe
     bleachbit_a_mano
 
     log_section "Unidades"
-    for unidad in "${UNIDAD_VIGIA}.service:residente" \
-                  "${UNIDAD_LIMPIAR}.timer:${CALENDARIO_LIMPIAR}" \
+    for unidad in "${UNIDAD_LIMPIAR}.timer:${CALENDARIO_LIMPIAR}" \
+                  "${UNIDAD_AVISO}.timer:${CALENDARIO_AVISO}" \
                   "${UNIDAD_SNAPS}.timer:${CALENDARIO_SNAPS}"; do
         calendario="${unidad#*:}"; unidad="${unidad%%:*}"
         if [ -f "$(ruta_unidad "$unidad")" ]; then
@@ -156,5 +131,21 @@ mostrar_estado() {
     if [ ! -f "$(ruta_unidad "${UNIDAD_LIMPIAR}.timer")" ]; then
         log_skip "para activarlas: qullqa instalar --aplicar"
     fi
+    return 0
+}
+
+# --- probar_niveles() ------------------------------------------------------
+# Hace sonar y notificar cada nivel de disco, de menos grave a más, para calibrarlos. No cambia nada.
+probar_niveles() {
+    local i desde
+    log_section "Prueba de los avisos de disco"
+    for (( i = ${#NIVELES_DISCO[@]} - 1; i >= 0; i-- )); do
+        IFS='|' read -r desde NIVEL_SONIDO NIVEL_URGENCIA <<<"${NIVELES_DISCO[$i]}"
+        log_info "${desde} GB libres o menos → ${NIVEL_SONIDO} (${NIVEL_URGENCIA})"
+        sonar "$NIVEL_SONIDO"
+        sleep 2
+    done
+    notificar "${NOTIF_ID_DISCO}" normal drive-harddisk "Qullqa: prueba" "Así se verá el aviso de disco." >/dev/null
+    log_ok "prueba terminada."
     return 0
 }
