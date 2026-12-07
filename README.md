@@ -109,6 +109,12 @@ main.sh instalar --aplicar        # pone los tres timers (el de snaps pide sudo)
 
 Ninguno es residente: el disco se llena en horas, así que no hay que estar despierto para verlo.
 
+**Los timers no son un programa aparte.** Cada unidad solo llama a `main.sh`; las plantillas viven en `systemd/` de
+este repo y las instala `main.sh instalar --aplicar`, que es también quien las retira. Si parecen otra cosa es
+porque systemd las guarda en `~/.config/systemd/user/`, fuera del repo —no hay otro sitio donde ponerlas—, pero no
+se editan ahí: se cambia `config.sh` y se vuelve a instalar. La ventana enseña cuáles están puestas, cuándo
+corrieron y cuántas veces se saltaron.
+
 La de snaps es del sistema porque `/var/lib/snapd` no es de la carpeta de inicio. Esa es la única diferencia real
 entre «limpiar cachés» y «limpiar snaps»: el permiso, no el oficio. Por eso es una entrada más y no un programa
 aparte, y por eso existe `--solo`, para que la unidad de root corra solo la suya sin tocar las del home.
