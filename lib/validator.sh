@@ -110,13 +110,13 @@ validate_plantillas() {
     for f in "${UNIDAD_LIMPIAR}.service.in" "${UNIDAD_LIMPIAR}.timer.in" \
              "${UNIDAD_AVISO}.service.in" "${UNIDAD_AVISO}.timer.in" \
              "${UNIDAD_SNAPS}.service.in" "${UNIDAD_SNAPS}.timer.in"; do
-        if [ ! -f "${QULLQA_DIR}/systemd/${f}" ]; then
-            log_error "no existe ${QULLQA_DIR}/systemd/${f}."
+        if [ ! -f "${PICHAY_DIR}/systemd/${f}" ]; then
+            log_error "no existe ${PICHAY_DIR}/systemd/${f}."
             exit 5
         fi
     done
-    if [ ! -x "${QULLQA_DIR}/sbin/pichay-snaps" ]; then
-        log_error "no existe o no es ejecutable ${QULLQA_DIR}/sbin/pichay-snaps (lo necesita ${UNIDAD_SNAPS})."
+    if [ ! -x "${PICHAY_DIR}/sbin/pichay-snaps" ]; then
+        log_error "no existe o no es ejecutable ${PICHAY_DIR}/sbin/pichay-snaps (lo necesita ${UNIDAD_SNAPS})."
         exit 5
     fi
     if ! command -v systemctl &>/dev/null; then

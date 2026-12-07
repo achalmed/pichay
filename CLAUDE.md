@@ -12,15 +12,11 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 - **Un programa, un oficio: el espacio en disco.** Este repo nació de unir dos suites que hacían lo mismo con
   distinto permiso, porque el autor pidió «uno solo pero completo». Lo que llegue entra como **entrada** de
   `ENTRADAS` (algo que ocupa y se puede retirar); si no cabe ahí, probablemente no es de este programa.
-- **La frontera con `filesystem-studio`** (decisión del autor, 2026-12-07): **el espacio en disco es de Pichay**.
-  Filesystem Studio se queda como laboratorio de archivos y enlaces —duplicados, hardlinks, simbólicos,
-  comparación, árbol y operaciones—, y Pichay se lleva el dominio del espacio: qué ocupa, qué sobra y qué se
-  retira. En la práctica, mientras no exista la ventana: **Pichay no gana un explorador y Filesystem Studio no gana
-  un limpiador ni un timer.** Los instrumentos de espacio que hoy viven allí (el mapa de anillos, las extensiones y
-  el análisis que los alimenta) vienen aquí **con la ventana**, no antes: cuatro de las seis piezas
-  son QML y este repo todavía es Bash puro. Lo que NO viene es `duplicados`, que existe para alimentar a
-  `hardlinks` (enlaces, no espacio), ni nada que el hub consuma (`web/scripts/sync-theme-pubs.sh` llama a
-  `script_hardlinks-creator` por `FILESYSTEM_STUDIO_DIR`).
+- **La frontera con `filesystem-studio`** (decisión del autor, 2026-12-07): **el espacio en disco es de Pichay**;
+  Filesystem Studio se queda como laboratorio de archivos y enlaces. La regla es simétrica: **Pichay no gana un
+  explorador y Filesystem Studio no gana un limpiador ni un timer.** Sus instrumentos de espacio (mapa de anillos,
+  extensiones y el análisis que los alimenta) vienen aquí; qué viene y qué no, en `estado.md`. Lo que NUNCA viene:
+  `duplicados`, que alimenta a `hardlinks` (enlace, no espacio), ni nada que el hub consuma.
 - **Lo que NO entra, y no es pendiente sino decisión** (del autor, 2026-12-07):
   **la alerta de RAM** (vive en `scripts-linux/script_alerta_ram`) y **los respaldos** (proyecto aparte). Estuvieron
   aquí unas horas y salieron. La razón vale para lo próximo que se proponga meter: la presión de RAM se resuelve
@@ -28,22 +24,28 @@ este archivo. Léase antes: `estado.md` y `README.md`.
   mirarlo cada media hora; una copia no se parece a ninguno de los dos. Distinto disparador, distinta respuesta,
   distinta urgencia. No se rediscute.
 - **Una sola puerta por cosa.** Un logger, un `cli.sh`, un `validator.sh`, un `servicio.sh`, un `config`. Si hace
-  falta repetir una función para un oficio nuevo, se generaliza la que hay (normativa 3.12: nunca dos puertas al
-  mismo código).
+  falta repetir una función, se generaliza la que hay (normativa 3.12: nunca dos puertas al mismo código).
 - **Todo simula salvo `--aplicar`** (regla 3 del workspace). Los subcomandos que solo leen lo rechazan
   explícitamente en `parse_args`, para que una orden de más no engañe.
 - **Nada de respaldos de un paso.** El autor los rechaza expresamente: «para eso uso git». Si algo necesita marcha
   atrás, es git o la papelera del escritorio, nunca una carpeta `UNDO.sh` ni una cuarentena.
 - **`NUNCA` es la red de seguridad, y se amplía antes de ampliar `ENTRADAS`.** El guardia de `lib/entradas.sh` mira
   en los dos sentidos: refusa borrar lo que esté dentro de una carpeta protegida y lo que contenga una. Lo sensible
-  (diario, personal, despacho, registro docente, herramientas personales, huella) y `$RESPALDOS_DIR` están ahí: se
-  miran por nombre, nunca por contenido (regla 8 del raíz).
+  y `$RESPALDOS_DIR` están ahí: se miran por nombre, nunca por contenido (regla 8 del raíz).
 - **Rutas solo por `core/env.sh`.** `config.sh` lo carga subiendo carpetas. Ninguna unidad lleva la carpeta
   de inicio literal: las de usuario usan `%h` (N 5.1, 5.3). Las del sistema no tienen `%h`, y por eso el ayudante
   de snaps se **copia** a `AYUDANTE_SNAPS`, fuera del repo.
 - **Los dos ámbitos no se mezclan.** `pichay-limpiar` corre como tú y toca la carpeta de inicio;
   `pichay-snaps` corre como root y toca `/var`. La unidad de root usa `--solo snaps` justamente para no resolver
   rutas de usuario siendo root (si no, `DIR_CACHE` sería la de `/root`).
+- **La ventana no calcula: lee.** `studio/` muestra lo que `main.sh datos` emite en JSON con versión. Es la
+  excepción declarada al «los servicios portan, no envuelven», y tiene su porqué: el motor es Bash y no se puede
+  importar, así que la alternativa era duplicar en Python la parte que decide qué se borra, justo la duplicación
+  que este repo nació para borrar. **Una implementación, dos presentaciones.** Si cambia la forma del JSON, sube
+  `version` en `lib/datos.sh` **y** `VERSION_CONTRATO` en `studio/pichay_app/services/motor.py`: antes decir que
+  no se entiende que adivinar. La ventana **no es otra suite**: este repo es un solo programa.
+- **La ventana corre con `/usr/bin/python3`** (el Qt del sistema, con Kirigami); el PySide6 de conda no sirve.
+  Python no construye interfaz y QML no ejecuta procesos; lo largo va por `gui_comun.tareas`. Cero colores propios.
 - **Ningún timer es residente.** Si alguna vez hace falta vigilar algo que cambia en segundos, eso es señal de que
   pertenece a otro programa, no de que este deba quedarse despierto.
 
@@ -80,8 +82,6 @@ instaladas no se editan a mano; se regeneran).
   en el `.trashinfo`, no en lo tirado, porque el `mtime` de lo tirado es el del original.
 - **`bleachbit --preview` escribe `bleachbit.ini`** si no existe, igual que flatpak con su instalación. Por eso no
   se le pregunta sin ese archivo.
-- La lista viva para cerrar apps es **PyQt6 con el Python del sistema** (`LISTA_PYTHON=/usr/bin/python3`). El de
-  Anaconda no sirve. Sin PyQt6 cae a `kdialog`, fija.
 
 ## De dónde viene cada pieza
 
@@ -94,4 +94,5 @@ instaladas no se editan a mano; se regeneran).
 del autor; su historia está en los dos repos.
 
 La historia entró con `git subtree split`, así que la cadena de custodia se conserva (N 10.11). La etiqueta del
-corte, en `scripts-linux`: `antes-unificar-pichay-2026-12-07`.
+corte, en `scripts-linux`: `antes-unificar-qullqa-2026-12-07` (el repo se llamaba así ese día;
+pasó a `pichay` horas después, etiqueta `antes-qullqa-a-pichay-2026-12-07`).

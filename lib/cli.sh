@@ -31,6 +31,7 @@ Subcomandos:
   limpiar       Retira ya lo que se puede retirar (simula sin --aplicar).
   avisar        Mira el disco y avisa si está bajo el umbral. Solo lee; lo corre ${UNIDAD_AVISO}.timer.
   probar        Lanza un aviso de cada nivel para oírlo y verlo. No cambia nada.
+  datos         Lo mismo que «estado», en JSON, para la ventana y para otros programas. Solo lee.
   instalar      Pone los tres timers: ${UNIDAD_LIMPIAR}, ${UNIDAD_AVISO} y ${UNIDAD_SNAPS}
                 (simula sin --aplicar; el de snaps pide sudo).
   desinstalar   Los detiene y borra (simula sin --aplicar).
@@ -60,7 +61,7 @@ parse_args() {
                 if [ $# -eq 0 ]; then echo "[ERROR] --solo necesita el id de una entrada" >&2; exit 2; fi
                 OPT_SOLO="$1" ;;
             -v|--verbose) OPT_VERBOSE=true ;;
-            estado|limpiar|avisar|probar|instalar|desinstalar)
+            estado|limpiar|avisar|probar|datos|instalar|desinstalar)
                 if [ -n "${OPT_SUBCOMANDO}" ]; then
                     echo "[ERROR] un solo subcomando por vez (ya hay «${OPT_SUBCOMANDO}»)" >&2; exit 2
                 fi
@@ -74,7 +75,7 @@ parse_args() {
     fi
     # Los que solo leen no aceptan --aplicar: así una orden de más no engaña.
     case "${OPT_SUBCOMANDO}" in
-        estado|avisar|probar)
+        estado|avisar|probar|datos)
             if [ "${OPT_APLICAR}" = true ]; then
                 echo "[ERROR] --aplicar no vale con ${OPT_SUBCOMANDO} (solo lee)" >&2; exit 2
             fi ;;

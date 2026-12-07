@@ -5,13 +5,13 @@ estado: activo
 # pichay/ — el espacio en disco: qué lo llena, qué retirar y avisar a tiempo
 
 <!-- suite:inicio -->
-**Suite `pichay`** · objetivo *sistema* · estado *activo* · bash · interfaz cli
+**Suite `pichay`** · objetivo *sistema* · estado *activo* · bash · interfaz cli+gui
 
 retira lo que llena el disco (cachés del home, paquetes por versión, runtimes de flatpak, papelera y revisiones viejas de snaps) y avisa por KDE antes de que se acabe el espacio
 
 - Escribe en: archivos, sistema · simula por defecto: sí
 - Entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps y df de $HOME; qué se retira y qué no, en config.sh
-- Depende de: core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»)
+- Depende de: gui-comun (paquete gui_comun 4.x, solo la ventana), python3-pyside6 y qml6-module-org-kde-kirigami (solo la ventana), core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»)
 - Timer: `pichay-limpiar.timer (semanal, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema)`
 - Nota: nace el 2026-12-07 de unir script_limpiar_caches y script_snaps_viejos de scripts-linux, que repetían el mismo oficio con distinto permiso. La alerta de RAM NO entra (decisión del autor: vigilar memoria y liberar disco son oficios distintos) y sigue en scripts-linux/script_alerta_ram; los respaldos tampoco, son un proyecto aparte
 
@@ -20,10 +20,10 @@ Comandos:
 ```bash
 main.sh estado
 main.sh limpiar
-main.sh limpiar --aplicar
-main.sh vigilar
+main.sh avisar
 main.sh instalar --aplicar
-main.sh desinstalar --aplicar
+main.sh datos
+studio/main.py
 ```
 
 <sub>Bloque generado desde `suite.yml` por `core/suites.py generar` (2026-12-07); no se edita a mano.</sub>
@@ -58,6 +58,27 @@ Dos oficios hoy, dos más en camino:
 |---|---|
 | **retirar** | lo regenerable que vuelve a crecer: cachés del home, paquetes por versión, runtimes de flatpak sin usar, la papelera y las revisiones viejas de los snaps, cada cosa con su umbral de tamaño y de antigüedad |
 | **avisar** | mira el espacio libre cada media hora y notifica por KDE cuando baja del umbral, diciendo cuánto se liberaría |
+
+## La ventana
+
+![Pichay Studio](docs/figuras/pichay.png)
+
+```bash
+/usr/bin/python3 studio/main.py                      # la ventana
+/usr/bin/python3 studio/main.py --instalar-lanzador  # el acceso directo del menú de aplicaciones
+```
+
+Una sola pantalla, a propósito: existe para responder de un golpe **«¿me queda disco y están corriendo las
+tareas?»**, que hoy solo se sabe leyendo registros. De arriba abajo: cuánto queda libre; las tres tareas con lo que
+**de verdad** hicieron; y qué liberaría cada entrada.
+
+La fila de tareas es la razón de ser de la ventana. El 2026-12-07 se descubrió que `script_snaps_viejos` tenía su
+timer escrito desde el 10 de noviembre y **nunca se había instalado**, con 616 MB acumulados; y que una tarea de
+respaldo se saltó su única ventana del mes porque el disco externo no estaba conectado, sin dar ningún fallo. Las dos
+cosas se ven igual en `systemctl`: no aparecen. Aquí se dicen con todas las letras.
+
+No recalcula nada: lee `main.sh datos`, el mismo JSON que produce el motor de terminal. Una implementación, dos
+presentaciones.
 
 ## Uso
 

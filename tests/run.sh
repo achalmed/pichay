@@ -7,8 +7,19 @@ cd "$AQUI"
 echo "── sintaxis ──"
 bash -n main.sh
 for f in lib/*.sh config.sh sbin/pichay-snaps; do bash -n "$f"; done
-/usr/bin/python3 -m py_compile tests/test_pichay.py
-echo "  ok: $(ls lib/*.sh config.sh sbin/pichay-snaps main.sh | wc -l) archivos de Bash"
+/usr/bin/python3 -m py_compile tests/*.py studio/main.py studio/capturar.py studio/pichay_app/*.py \
+    studio/pichay_app/services/*.py studio/pichay_app/controladores/*.py
+echo "  ok: $(ls lib/*.sh config.sh sbin/pichay-snaps main.sh | wc -l) archivos de Bash y $(find studio tests -name '*.py' | wc -l) de Python"
+
+echo "── el contrato de datos: JSON válido y con la versión que la ventana entiende ──"
+./main.sh datos | /usr/bin/python3 -c "
+import json, sys
+d = json.load(sys.stdin)
+assert d['version'] == 1, f\"contrato v{d['version']}: la ventana espera la 1\"
+for clave in ('disco', 'entradas', 'unidades', 'total_bytes'):
+    assert clave in d, f'falta «{clave}» en la salida de datos'
+print(f\"  ok: {len(d['entradas'])} entradas y {len(d['unidades'])} unidades\")
+"
 
 echo "── unidades: que las plantillas no lleven la carpeta de inicio literal (N 5.1, 5.3) ──"
 if grep -rn "$HOME" systemd/*.in 2>/dev/null; then

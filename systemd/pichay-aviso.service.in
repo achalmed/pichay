@@ -2,13 +2,13 @@
 # Solo lee: mira cuánto disco queda y, si está bajo el umbral, lo notifica. Nunca borra ni escribe.
 [Unit]
 Description=Qullqa: avisa cuando quedan menos de @UMBRAL_LIBRE_GB@ GB libres en el disco
-Documentation=file://@QULLQA@/README.md
+Documentation=file://@PICHAY@/README.md
 
 [Service]
 Type=oneshot
 # PATH mínimo (N 5.3): el programa es Bash y solo usa binarios del sistema.
 Environment="PATH=/usr/local/bin:/usr/bin:/bin"
 # %h es la carpeta de inicio: la unidad no lleva ninguna ruta literal (N 5.1 y 5.3).
-ExecStart=/usr/bin/bash @QULLQA@/main.sh avisar
+ExecStart=/usr/bin/bash @PICHAY@/main.sh avisar
 Nice=19
 IOSchedulingClass=idle

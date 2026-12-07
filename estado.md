@@ -18,6 +18,11 @@ actualizado: 2026-12-07
   media hora gastaría memoria para nada.
 - **Un programa, no dos.** Una CLI (`main.sh`), un `config.sh`, una fontanería: de dos `logger.sh`, dos `cli.sh`,
   dos `validator.sh` y dos `servicio.sh` queda uno de cada.
+- **2026-12-07 · La ventana**, Pichay Studio (QML + Kirigami sobre `gui_comun`, con el Python del sistema): una
+  sola pantalla con el disco, las tres tareas y qué liberaría cada entrada. No recalcula nada: lee `main.sh datos`,
+  un JSON con versión que emite el propio motor, así que la terminal y la ventana no pueden discrepar. La fila de
+  tareas dice lo que `systemctl` no dice: cuáles **no están instaladas** y cuántas corridas se **saltaron** sin dar
+  fallo —los dos casos que el 2026-12-07 costaron 616 MB y un manifiesto de sumas perdido—.
 - **Los snaps dejan de ser una suite** y son el tipo `snaps` de `ENTRADAS`, con su ayudante root en `sbin/` y la
   opción `--solo <id>` para que la unidad del sistema corra esa entrada sin tocar las de la carpeta de inicio.
 
@@ -33,13 +38,6 @@ nada en curso.
   como laboratorio de archivos y enlaces. **No se mueve `duplicados`**: existe para alimentar a `hardlinks`, que es
   un enlace y no un espacio, y el hub depende de `script_hardlinks-creator`. Cuidado con
   `controladores/laboratorio.py`, que orquesta todos los instrumentos juntos: el corte pasa por ahí.
-- 2026-12-07 · **La ventana** (dueño: director): QML + Kirigami sobre `gui_comun`, como `filesystem-studio`. Una
-  sola pantalla con lo que hoy hay que leer en `estado`: cuánto disco queda y su tendencia, qué liberaría cada
-  entrada, qué hizo cada timer y cuándo le toca, y qué se saltó una corrida y por qué.
-- 2026-12-07 · **Pruebas propias** (dueño: director): hoy solo hay comprobación de sintaxis y las simulaciones
-  corridas a mano. Faltan las de `pytest` sobre carpetas temporales, al estilo de las que tenían las tres suites de
-  origen: que `limpiar` sin `--aplicar` no escriba nada, que el guardia `NUNCA` refuse en los dos sentidos, que
-  `--solo` con un id inexistente salga 2, y que `snaps_viejos_rutas` lea bien la salida de `snap list --all`.
 - 2026-12-07 · **Remoto público** (dueño: autor): nace privado y sin remoto, como se acordó; el remoto llega cuando
   la ventana funcione y el README lleve capturas sin rutas reales. El `LICENSE` (MIT) ya está desde el primer día.
 

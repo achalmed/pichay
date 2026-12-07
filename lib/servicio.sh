@@ -55,19 +55,19 @@ ambito_de() {
 programa_con_especificador() {
     local casa
     casa="${HOME%/}"
-    if [ "${QULLQA_DIR#"${casa}"/}" != "${QULLQA_DIR}" ]; then
-        echo "%h/${QULLQA_DIR#"${casa}"/}"
+    if [ "${PICHAY_DIR#"${casa}"/}" != "${PICHAY_DIR}" ]; then
+        echo "%h/${PICHAY_DIR#"${casa}"/}"
     else
         log_warn "el programa no cuelga de la carpeta de inicio: la unidad llevará su ruta absoluta."
-        echo "${QULLQA_DIR}"
+        echo "${PICHAY_DIR}"
     fi
 }
 
 # --- renderizar() ----------------------------------------------------------
 # Arguments: $1 plantilla (.in). Output: la unidad con los valores de la configuración puestos.
 renderizar() {
-    sed -e "s|@QULLQA@|$(programa_con_especificador)|g" \
-        -e "s|@QULLQA_ABS@|${QULLQA_DIR}|g" \
+    sed -e "s|@PICHAY@|$(programa_con_especificador)|g" \
+        -e "s|@PICHAY_ABS@|${PICHAY_DIR}|g" \
         -e "s|@AYUDANTE_SNAPS@|${AYUDANTE_SNAPS}|g" \
         -e "s|@CALENDARIO_LIMPIAR@|${CALENDARIO_LIMPIAR}|g" \
         -e "s|@RETRASO_AZAR_LIMPIAR@|${RETRASO_AZAR_LIMPIAR}|g" \
@@ -99,7 +99,7 @@ instalar_servicio() {
         log_info "del sistema en ${CARPETA_UNIDADES_SISTEMA} más el ayudante en ${AYUDANTE_SNAPS}. Las unidades:"
         while IFS= read -r unidad; do
             log_plain ""
-            renderizar "${QULLQA_DIR}/systemd/${unidad}.in"
+            renderizar "${PICHAY_DIR}/systemd/${unidad}.in"
         done < <(unidades_usuario; unidades_sistema)
         log_plain ""
         log_info "para hacerlo: pichay instalar --aplicar"
@@ -109,7 +109,7 @@ instalar_servicio() {
     # --- de usuario ---------------------------------------------------------
     mkdir -p "$destino"
     while IFS= read -r unidad; do
-        renderizar "${QULLQA_DIR}/systemd/${unidad}.in" > "${destino}/${unidad}"
+        renderizar "${PICHAY_DIR}/systemd/${unidad}.in" > "${destino}/${unidad}"
     done < <(unidades_usuario)
     systemctl --user daemon-reload
     systemctl --user enable --now "${UNIDAD_LIMPIAR}.timer" "${UNIDAD_AVISO}.timer"
@@ -120,9 +120,9 @@ instalar_servicio() {
         log_warn "sin sudo no se instala ${UNIDAD_SNAPS}: córrelo en una terminal (pichay instalar --aplicar)."
         return 0
     fi
-    sudo install -m 0755 "${QULLQA_DIR}/sbin/pichay-snaps" "${AYUDANTE_SNAPS}"
+    sudo install -m 0755 "${PICHAY_DIR}/sbin/pichay-snaps" "${AYUDANTE_SNAPS}"
     while IFS= read -r unidad; do
-        renderizar "${QULLQA_DIR}/systemd/${unidad}.in" | sudo tee "${CARPETA_UNIDADES_SISTEMA}/${unidad}" >/dev/null
+        renderizar "${PICHAY_DIR}/systemd/${unidad}.in" | sudo tee "${CARPETA_UNIDADES_SISTEMA}/${unidad}" >/dev/null
     done < <(unidades_sistema)
     sudo systemctl daemon-reload
     sudo systemctl enable --now "${UNIDAD_SNAPS}.timer"

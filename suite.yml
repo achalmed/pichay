@@ -10,15 +10,17 @@ simula_por_defecto: true
 comandos:
 - main.sh estado
 - main.sh limpiar
-- main.sh limpiar --aplicar
-- main.sh vigilar
+- main.sh avisar
 - main.sh instalar --aplicar
-- main.sh desinstalar --aplicar
+- main.sh datos
+- studio/main.py
 estado: activo
-interfaz: cli
+interfaz: cli+gui
 creado: 2026-12-07
 entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps y df de $HOME; qué se retira y qué no, en config.sh
 depende_de:
+- gui-comun (paquete gui_comun 4.x, solo la ventana)
+- python3-pyside6 y qml6-module-org-kde-kirigami (solo la ventana)
 - core/env.sh
 - core/shell-lib/logger.sh
 - bash
@@ -27,6 +29,6 @@ depende_de:
 - snapd (solo la entrada «snaps»)
 - flatpak (solo la entrada «flatpak»)
 - bleachbit (solo la entrada «bleachbit»)
-pruebas: tests/run.sh
+pruebas: tests/run.sh   # sintaxis, el contrato de datos y 22 pruebas (unittest; pytest si está)
 timer: pichay-limpiar.timer (semanal, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema)
 nota: 'nace el 2026-12-07 de unir script_limpiar_caches y script_snaps_viejos de scripts-linux, que repetían el mismo oficio con distinto permiso. La alerta de RAM NO entra (decisión del autor: vigilar memoria y liberar disco son oficios distintos) y sigue en scripts-linux/script_alerta_ram; los respaldos tampoco, son un proyecto aparte'
