@@ -1,0 +1,33 @@
+# suite.yml — suite qullqa: el cuidado del disco (espacio y vigía).
+# Contrato: core/suite.schema.yml; core/suites.py validar lo comprueba y generar escribe los índices y README.
+id: qullqa
+objetivo: sistema
+resumen: retira lo que llena el disco (cachés del home, paquetes por versión, runtimes de flatpak, papelera y revisiones viejas de snaps) y vigila la RAM y el espacio libre con un solo aviso por KDE
+escribe_en:
+- archivos
+- sistema
+simula_por_defecto: true
+comandos:
+- bin/qullqa estado
+- bin/qullqa limpiar
+- bin/qullqa limpiar --aplicar
+- bin/qullqa vigilar
+- bin/qullqa instalar --aplicar
+- bin/qullqa desinstalar --aplicar
+estado: activo
+interfaz: cli
+creado: 2026-12-07
+entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps, /proc/meminfo y df de $HOME; qué se retira y qué no, en config/qullqa.conf
+depende_de:
+- core/env.sh
+- core/shell-lib/logger.sh
+- bash
+- rsync no; find, du, df (coreutils y findutils)
+- notify-send y paplay (solo para avisar)
+- snapd (solo la entrada «snaps»)
+- flatpak (solo la entrada «flatpak»)
+- bleachbit (solo la entrada «bleachbit»)
+- python3-pyqt6 (solo la lista viva para cerrar apps)
+pruebas: tests/run.sh
+timer: qullqa-vigia.service (residente), qullqa-limpiar.timer (semanal, usuario), qullqa-snaps.timer (semanal, sistema)
+nota: nace el 2026-12-07 de unir script_limpiar_caches, script_snaps_viejos y script_alerta_ram de scripts-linux, que repetían el mismo oficio; en la fase siguiente entran «copia» e «integridad», hoy en meta/respaldos
