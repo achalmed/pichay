@@ -193,3 +193,93 @@ class BleachBit(unittest.TestCase):
                 r = subprocess.run(["bash", "-c", guion], env=env, capture_output=True, text=True, timeout=60)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(r.stdout.split(), [str(esperado), "3041"], r.stdout + r.stderr)
+
+
+class UmbralesYExclusiones(unittest.TestCase):
+    """De punta a punta sobre una casa falsa: los umbrales deciden y lo protegido no se toca.
+
+    Viene de script_limpiar_caches (test_limpiar_caches_umbrales_y_exclusiones) y es la prueba que
+    de verdad ejercita el motor: que `limpiar` sin --aplicar no escriba, y que con --aplicar --si deje
+    exactamente lo que está bajo un umbral o en NUNCA.
+
+    El programa mide bloques en disco, no tamaño aparente, así que lo que tiene que pasar (o no pasar)
+    un umbral de tamaño se reserva con posix_fallocate: bloques de verdad, en milisegundos y sin
+    escribir datos. Donde el tamaño no decide basta un archivo disperso (truncate), que no gasta disco.
+    """
+
+    def test_umbrales_y_exclusiones(self):
+        tmp = Path(tempfile.mkdtemp(prefix="qullqa-umbrales-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        casa = tmp / "casa"
+        claude = casa / ".config" / "Claude"
+        zen = casa / ".var" / "app" / "app.zen_browser.zen" / "cache"
+        for d in (claude / "vm_bundles", claude / "Cache", claude / "Code Cache", claude / "logs",
+                  claude / "Partitions" / "sesion", claude / "claude-code", casa / ".cache" / "viejo",
+                  casa / ".cache" / "de hoy", casa / ".local" / "share" / "Trash" / "files",
+                  casa / ".local" / "share" / "Trash" / "info", casa / "Pictures",
+                  casa / ".claude" / "projects", zen):
+            d.mkdir(parents=True, exist_ok=True)
+
+        def archivo(ruta: Path, mb: int, dias: int = 0, *, reservado: bool = False):
+            with open(ruta, "wb") as f:
+                if reservado:
+                    os.posix_fallocate(f.fileno(), 0, mb * 1024 * 1024)
+                else:
+                    f.truncate(mb * 1024 * 1024)
+            if dias:
+                edad = os.path.getmtime(ruta) - dias * 86400
+                os.utime(ruta, (edad, edad))
+
+        archivo(claude / "vm_bundles" / "imagen.qcow2", 201, reservado=True)   # sobre el mínimo de 200 MB
+        archivo(claude / "Cache" / "data_1", 101, reservado=True)              # sobre el mínimo de 100 MB
+        archivo(claude / "Code Cache" / "js", 50, reservado=True)              # BAJO el mínimo: sobrevive
+        archivo(zen / "entries", 101, reservado=True)                          # sobre el mínimo de 100 MB
+        archivo(claude / "logs" / "viejo.log", 5, dias=30)
+        archivo(claude / "logs" / "de-hoy.log", 1)                 # menos de 7 días: sobrevive
+        for version, dias in (("2.1.1", 40), ("2.1.2", 20), ("2.1.330", 0)):
+            (claude / "claude-code" / version).mkdir(exist_ok=True)
+            archivo(claude / "claude-code" / version / "bundle", 70, reservado=True)
+            if dias:
+                edad = os.path.getmtime(claude / "claude-code" / version) - dias * 86400
+                os.utime(claude / "claude-code" / version, (edad, edad))
+        archivo(casa / ".cache" / "viejo" / "modelo.bin", 80)
+        os.utime(casa / ".cache" / "viejo", (os.path.getmtime(casa / ".cache" / "viejo") - 20 * 86400,) * 2)
+        archivo(casa / ".cache" / "de hoy" / "x", 10)               # menos de 14 días: sobrevive
+        papelera = casa / ".local" / "share" / "Trash"
+        archivo(papelera / "files" / "informe viejo.pdf", 30)
+        (papelera / "info" / "informe viejo.pdf.trashinfo").write_text("[Trash Info]\n")
+        viejo_info = papelera / "info" / "informe viejo.pdf.trashinfo"
+        os.utime(viejo_info, (os.path.getmtime(viejo_info) - 60 * 86400,) * 2)
+        archivo(papelera / "files" / "reciente.pdf", 7)
+        (papelera / "info" / "reciente.pdf.trashinfo").write_text("[Trash Info]\n")
+        archivo(casa / "Pictures" / "album.tar", 500)               # protegida: ni se mira
+        (claude / "Partitions" / "sesion" / "cookies").write_text("sesion\n")     # protegida
+        (casa / ".claude" / "projects" / "una.jsonl").write_text("historial\n")   # protegida
+
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "LOG_FILE"))}
+        env.update({"HOME": str(casa), "TERM": "dumb", "NO_COLOR": "1", "LC_ALL": "C.UTF-8",
+                    "PYTHONDONTWRITEBYTECODE": "1"})
+        main = str(QULLQA / "main.sh")
+
+        antes = foto(casa)
+        simulada = subprocess.run(["bash", main, "limpiar"], env=env, capture_output=True, text=True, timeout=240)
+        self.assertEqual(simulada.returncode, 0, simulada.stderr)
+        self.assertEqual(foto(casa), antes, "la simulación escribió en la casa falsa")
+
+        aplicada = subprocess.run(["bash", main, "limpiar", "--aplicar", "--si"], env=env,
+                                  capture_output=True, text=True, timeout=300)
+        self.assertEqual(aplicada.returncode, 0, aplicada.stderr)
+        quedan = {str(p.relative_to(casa)) for p in casa.rglob("*") if p.is_file()}
+        self.assertEqual(quedan, {
+            ".config/Claude/Code Cache/js",                 # bajo el mínimo de tamaño
+            ".config/Claude/logs/de-hoy.log",               # bajo el mínimo de edad
+            ".config/Claude/claude-code/2.1.330/bundle",    # la versión más nueva se guarda
+            ".cache/de hoy/x",                              # bajo el mínimo de edad
+            ".local/share/Trash/files/reciente.pdf",        # bajo los días de gracia
+            ".local/share/Trash/info/reciente.pdf.trashinfo",
+            "Pictures/album.tar",                           # protegida en NUNCA
+            ".config/Claude/Partitions/sesion/cookies",
+            ".claude/projects/una.jsonl",
+        })
+        # reservó ~680 MB de bloques de verdad: se los lleva, que el disco es el motivo de este programa
+        shutil.rmtree(casa, ignore_errors=True)
