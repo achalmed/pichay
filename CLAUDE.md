@@ -33,9 +33,8 @@ este archivo. Léase antes: `estado.md` y `README.md`.
 - **`NUNCA` es la red de seguridad, y se amplía antes de ampliar `ENTRADAS`.** El guardia de `lib/entradas.sh` mira
   en los dos sentidos: refusa borrar lo que esté dentro de una carpeta protegida y lo que contenga una. Lo sensible
   y `$RESPALDOS_DIR` están ahí: se miran por nombre, nunca por contenido (regla 8 del raíz).
-- **Rutas solo por `core/env.sh`.** `config.sh` lo carga subiendo carpetas. Ninguna unidad lleva la carpeta
-  de inicio literal: las de usuario usan `%h` (N 5.1, 5.3). Las del sistema no tienen `%h`, y por eso el ayudante
-  de snaps se **copia** a `AYUDANTE_SNAPS`, fuera del repo.
+- **Rutas solo por `core/env.sh`**, que `config.sh` carga subiendo carpetas. Las unidades de usuario usan `%h`
+  (N 5.1, 5.3); las del sistema no lo tienen, y por eso el ayudante de snaps se **copia** a `AYUDANTE_SNAPS`.
 - **Los dos ámbitos no se mezclan.** `pichay-limpiar` corre como tú y toca la carpeta de inicio;
   `pichay-snaps` corre como root y toca `/var`. La unidad de root usa `--solo snaps` justamente para no resolver
   rutas de usuario siendo root (si no, `DIR_CACHE` sería la de `/root`).
@@ -69,9 +68,9 @@ instaladas no se editan a mano; se regeneran).
 
 ## Trampas
 
-- **`bytes_de()` existe dos veces en la historia.** La de `lib/entradas.sh` recibe una ruta; la que venía de
-  `snaps_viejos` recibía nombre y revisión. Al unir se renombró a `snaps_viejos_rutas()`, que devuelve **rutas**
-  para que entre en el motor común. No reintroducir la otra forma.
+- **`bytes_de()` existe dos veces en la historia**: la de `lib/entradas.sh` recibe una ruta y la de `snaps_viejos`
+  recibía nombre y revisión. Al unir se renombró a `snaps_viejos_rutas()`, que devuelve **rutas** para entrar en el
+  motor común; no reintroducir la otra forma.
 - **Los commits siguen Conventional Commits** (`tipo(ámbito): asunto`, RQ-COD-07). Los veinte primeros de este repo
   no lo hacen y **no se reescriben**: la norma 10.11 dice que el historial no se toca. De aquí en adelante, sí.
 - **Las pruebas son `unittest`, no `pytest`.** A propósito: `tests/run.sh` usa pytest si está y cae a unittest si
