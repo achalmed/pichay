@@ -43,17 +43,18 @@ capturas ya no llevan rutas reales. Dos de las tres enseñaban `/home/<usuario>/
 ruta —N 5.1 vale también para una imagen— y ahora dicen `~/Documents/pichay`. Además, los siete comentarios de la
 lista de carpetas protegidas dejaron de describir qué guarda cada una: la carpeta sigue protegida igual.
 
+**La historia también quedó limpia (2026-12-07).** El remoto se abrió con los blobs anteriores a la redacción, que
+seguían enseñando la ruta real. Con permiso del autor se reescribieron los cuarenta y cinco commits
+(`git filter-repo --blob-callback`, sustituyendo los dos blobs por sus versiones redactadas) y se rehízo el remoto
+—borrado y vuelto a crear—, porque un `push --force` deja los objetos viejos alcanzables por su SHA hasta que
+GitHub recoja basura. Cero blobs con la ruta real en los 45 commits publicados; el árbol de trabajo no cambió.
+
 ## En curso
 
 nada en curso.
 
 ## Por hacer
 
-- 2026-12-07 · dueño: el autor · limite: 2026-12-08 · **La historia publicada conserva las dos capturas con la ruta
-  real**: el remoto se abrió con los blobs anteriores a la redacción (`5f047c5cc734` del mapa y `7bbabd7f7c0d` de
-  extensiones), que enseñan `/home/<usuario>/Documents/pichay`. Las versiones redactadas están listas; falta
-  reescribir la historia (`git filter-repo --blob-callback`) y rehacer el remoto, porque un `push --force` deja los
-  blobs viejos alcanzables por su SHA en GitHub hasta que recoja basura. Guarda: `antes-redactar-historia-2026-12-07`.
 - 2026-12-07 · **La gráfica de «Las doce extensiones que más ocupan» sale vacía** (dueño: autor): en
   `docs/figuras/pichay-extensiones.png` el panel no dibuja ninguna barra y las etiquetas del eje se encabalgan,
   aunque la tabla de la derecha sí trae los datos. Mirar la vista de extensiones del studio.
