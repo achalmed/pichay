@@ -4,6 +4,41 @@ estado: activo
 ---
 # qullqa/ — el cuidado del disco: qué lo llena, qué lo vigila y (pronto) las copias
 
+<!-- suite:inicio -->
+**Suite `qullqa`** · objetivo *sistema* · estado *activo* · bash · interfaz cli
+
+retira lo que llena el disco (cachés del home, paquetes por versión, runtimes de flatpak, papelera y revisiones viejas de snaps) y vigila la RAM y el espacio libre con un solo aviso por KDE
+
+- Escribe en: archivos, sistema · simula por defecto: sí
+- Entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps, /proc/meminfo y df de $HOME; qué se retira y qué no, en config.sh
+- Depende de: core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»), python3-pyqt6 (solo la lista viva para cerrar apps)
+- Timer: `qullqa-vigia.service (residente), qullqa-limpiar.timer (semanal, usuario), qullqa-snaps.timer (semanal, sistema)`
+- Nota: nace el 2026-12-07 de unir script_limpiar_caches, script_snaps_viejos y script_alerta_ram de scripts-linux, que repetían el mismo oficio; en la fase siguiente entran «copia» e «integridad», hoy en meta/respaldos
+
+Comandos:
+
+```bash
+main.sh estado
+main.sh limpiar
+main.sh limpiar --aplicar
+main.sh vigilar
+main.sh instalar --aplicar
+main.sh desinstalar --aplicar
+```
+
+<sub>Bloque generado desde `suite.yml` por `core/suites.py generar` (2026-12-07); no se edita a mano.</sub>
+<!-- suite:fin -->
+
+<!-- suites:inicio -->
+Suites de esta carpeta (1); índice global en `meta/INDICE_SCRIPTS.md`. Patrón: M main · C config · L lib.
+
+| Suite | Carpeta | Objetivo | Escribe en | Simula | Timer | Estado | Patrón |
+|---|---|---|---|---|---|---|---|
+| `qullqa` | [qullqa](./) | sistema | archivos, sistema | sí | qullqa-vigia.service (residente), qullqa-limpiar.timer (semanal, usuario), qullqa-snaps.timer (semanal, sistema) | activo | `MCL` |
+
+<sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-12-07); no se edita a mano.</sub>
+<!-- suites:fin -->
+
 *Qullqa* es el depósito donde el Tawantinsuyu guardaba el abasto para los años malos. Este programa hace lo mismo
 con el disco de la máquina: **retira lo que lo llena**, **vigila lo que queda** y, desde la fase siguiente, **guarda
 las copias**.
