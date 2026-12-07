@@ -147,13 +147,13 @@ NUNCA=(
     "${PICTURES_DIR}"                   # archivo fotográfico curado por el autor durante años, sin duplicados
     "${HOME}/.claude/projects"          # transcripciones de las sesiones: es historial de trabajo, no caché
     "${RESPALDOS_DIR}"                  # la sede de los respaldos: ahí copia waqaychay; Pichay no limpia ahí (N 10.3)
-    "${DOCS_ROOT}/diario"               # sensible (N 6.5): el diario personal
-    "${PERSONAL_DIR}"                   # sensible: archivo personal y administrativo
-    "${DESPACHO_DIR}"                   # sensible: los registros del despacho
-    "${CLASS_DIR}/registro"             # sensible: datos de estudiantes y calificaciones
-    "${DOCS_ROOT}/herramientas-personales"  # sensible: documento de identidad y firma
-    "${DOCS_ROOT}/huella-studio"        # sensible: la autoauditoría de la huella digital
-    "${HUELLA_DATOS_DIR}"               # sensible: los datos de la autoauditoría
+    "${DOCS_ROOT}/diario"               # sensible (N 6.5)
+    "${PERSONAL_DIR}"                   # sensible (N 6.5)
+    "${DESPACHO_DIR}"                   # sensible (N 6.5): los registros de un cliente
+    "${CLASS_DIR}/registro"             # sensible (N 6.5): datos de terceros
+    "${DOCS_ROOT}/herramientas-personales"  # sensible (N 6.5)
+    "${DOCS_ROOT}/huella-studio"        # sensible (N 6.5)
+    "${HUELLA_DATOS_DIR}"               # sensible (N 6.5)
 )
 
 # --- Salida ----------------------------------------------------------------

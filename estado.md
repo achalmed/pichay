@@ -38,14 +38,21 @@ actualizado: 2026-12-07
 - **Los snaps dejan de ser una suite** y son el tipo `snaps` de `ENTRADAS`, con su ayudante root en `sbin/` y la
   opción `--solo <id>` para que la unidad del sistema corra esa entrada sin tocar las de la carpeta de inicio.
 
+**Remoto público (2026-12-07).** Se cumplieron las dos condiciones que el autor puso: la ventana funciona y las
+capturas ya no llevan rutas reales. Dos de las tres enseñaban `/home/<usuario>/Documents/pichay` en la barra de
+ruta —N 5.1 vale también para una imagen— y ahora dicen `~/Documents/pichay`. Además, los siete comentarios de la
+lista de carpetas protegidas dejaron de describir qué guarda cada una: la carpeta sigue protegida igual.
+
 ## En curso
 
 nada en curso.
 
 ## Por hacer
 
-- 2026-12-07 · **Remoto público** (dueño: autor): nace privado y sin remoto, como se acordó; el remoto llega cuando
-  la ventana funcione y el README lleve capturas sin rutas reales. El `LICENSE` (MIT) ya está desde el primer día.
+- 2026-12-07 · **La gráfica de «Las doce extensiones que más ocupan» sale vacía** (dueño: autor): en
+  `docs/figuras/pichay-extensiones.png` el panel no dibuja ninguna barra y las etiquetas del eje se encabalgan,
+  aunque la tabla de la derecha sí trae los datos. Mirar la vista de extensiones del studio.
+
 
 ## Futuro
 
