@@ -1,6 +1,6 @@
 ---
 tipo: estado
-actualizado: 2026-12-07
+actualizado: 2026-12-24
 ---
 # Estado — pichay
 
@@ -35,6 +35,23 @@ actualizado: 2026-12-07
   por la frontera, y el autor prefirió la duplicación antes que la cirugía en un repo público y en uso. Si algún
   día molesta, la salida limpia es llevar `analisis.py` a `core/py-common`: mide árboles de archivos y no sabe nada
   de ningún proyecto, solo biblioteca estándar.
+- **2026-12-24 · La ventana, modernizada** (rama `claude/modernizacion-dc62f9`, cuatro commits, sin empujar; programa
+  `meta/programa/08-mantenimiento/modernizacion-escritorio-2026-12-24`). Ninguna función se perdió.
+  - **El resumen se lee de un vistazo**: un anillo con lo ocupado, tres cifras (libre frente al umbral, lo que se
+    puede retirar hoy, cuántas tareas corren) y las tareas con su estado en palabras e icono («corre», «saltó 2»,
+    «sin instalar») y la fecha redactada («lun 28 dic, 01:26», no el ISO de systemd).
+  - **Lo retirable, de mayor a menor y con selección**: elegir una fila enseña su descripción entera y sus dos
+    órdenes (simular o retirar solo esa, `limpiar --solo <id>`). Las entradas que hoy no actúan van plegadas.
+  - **Cinco órdenes que no hacían nada al pulsarlas**, reparadas (el diagnóstico contaba tres): el menú de una
+    ruta, «Mostrar en Dolphin», «Elegir la carpeta del mapa», «Retirar lo que sobra» y «Abrir una terminal». La
+    ventana tampoco tenía barra de menú, y sin ella ningún atajo funcionaba: ahora toda acción está en un menú.
+  - **Un fallo del motor ya no deja la ventana «cargando»**: sale con causa, recurso y qué hacer.
+  - **Las extensiones, en filas con barra** en vez del gráfico de columnas (cierra el pendiente del 2026-12-07).
+  - **Pruebas que pulsan**: `tests/pulsar.py` abre la ventana sin pantalla sobre `studio/muestra.py` (motor de pega,
+    carpeta de inicio temporal) y pulsa cada orden; `tests/test_pulsar.py` (32) y `tests/test_formato.py` (6) lo
+    comprueban, incluido el recorrido del tabulador. La suite pasa de 28 a 66 pruebas y tarda unos 55 s.
+  - **El capturador** (`studio/capturar.py`) usa el entorno común de `gui_comun` y la muestra: iconos y oscuro de
+    verdad, y ninguna ruta real. Las tres figuras de `docs/figuras/` son ya de la muestra.
 - **Los snaps dejan de ser una suite** y son el tipo `snaps` de `ENTRADAS`, con su ayudante root en `sbin/` y la
   opción `--solo <id>` para que la unidad del sistema corra esa entrada sin tocar las de la carpeta de inicio.
 
@@ -55,9 +72,20 @@ nada en curso.
 
 ## Por hacer
 
-- 2026-12-07 · **La gráfica de «Las doce extensiones que más ocupan» sale vacía** (dueño: autor): en
-  `docs/figuras/pichay-extensiones.png` el panel no dibuja ninguna barra y las etiquetas del eje se encabalgan,
-  aunque la tabla de la derecha sí trae los datos. Mirar la vista de extensiones del studio.
+- 2026-12-24 · **Integrar la rama `claude/modernizacion-dc62f9` en `main`** (dueño: autor), tras verla en una
+  sesión de escritorio de verdad: nada de lo nuevo se probó con ratón, con Kvantum ni con un lector de pantalla
+  (Orca), y el contraste no se midió. Las pruebas pulsan sin pantalla.
+- 2026-12-24 · **`test_limpiar_sin_aplicar_no_escribe_nada` falla en `main`** (dueño: autor): `main.sh limpiar` ya
+  no escribe la palabra «simulación» cuando ninguna entrada actúa. Es del motor y es anterior a la modernización
+  (falla igual en `main`); la sesión no tocó `main.sh` ni `lib/`.
+- 2026-12-24 · **De una entrada al mapa** (dueño: autor decide): «ver en el mapa qué ocupa esta entrada» pide que
+  `main.sh datos` dé la `ruta` de cada entrada. Cambia el contrato (subir `version` en `lib/datos.sh` y
+  `VERSION_CONTRATO` en `motor.py`), así que no se hizo en esta sesión.
+- 2026-12-24 · **El orden del tabulador en el resumen** (dueño: asistente): «Hoy no actúan» va antes que los dos
+  botones de la fila elegida, porque el pie de la lista precede a sus filas en el árbol. Se alcanza todo, pero el
+  orden no es el de lectura.
+- 2026-12-24 · **En oscuro, el icono de «corre» y de «pide root» casi no se ve** (dueño: sesión principal, es de
+  `gui-comun`): `EtiquetaNivel` no recolorea el icono. Anotado en «Para promover» del programa.
 
 
 ## Futuro

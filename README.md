@@ -71,6 +71,10 @@ Tres pantallas, no más: **Resumen** —cuánto queda libre, las tres tareas con
 liberaría cada entrada—, **Mapa del espacio** y **Extensiones**.
 
 El Resumen responde de un golpe **«¿me queda disco y están corriendo las tareas?»**.
+Arriba, un anillo con lo ocupado y tres cifras; debajo, las tareas con su estado en palabras y lo que se puede
+retirar, de mayor a menor. Elegir una entrada (clic o flechas) enseña sus dos órdenes: simularla sola (Intro) o
+retirarla sola (Suprimir, tras confirmar). Todas las órdenes están en la barra de menú, con su atajo: F5 actualiza,
+Ctrl+E simula, Ctrl+Intro retira, Ctrl+1…3 cambia de vista y F4 abre la salida de la última orden.
 
 ![El mapa del espacio](docs/figuras/pichay-mapa.png)
 

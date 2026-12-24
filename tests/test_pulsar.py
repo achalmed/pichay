@@ -150,7 +150,7 @@ class Pulsaciones(unittest.TestCase):
                 self.assertNotRegex(u[campo] or "", r"\d{4}-\d{2}-\d{2}T", f"{u['nombre']}: fecha ISO cruda")
 
     def test_la_barra_de_estado_dice_cuando_se_leyo_y_que(self):
-        self.assertRegex(self.r["barra_estado"], r"Leído a las \d\d:\d\d")      # R24: el dato lleva su hora
+        self.assertRegex(self.r["barra_estado"], r"Leído a las \d\d:\d\d")      # el dato lleva su hora
         self.assertIn("10 entradas", self.r["barra_estado"])
 
     def test_elegir_una_entrada_ensena_sus_dos_ordenes_y_solo_las_suyas(self):
