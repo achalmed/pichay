@@ -36,16 +36,23 @@ VentanaBase {
         target: studio.interfaz
         function onPedir(nombre, datos) {
             if (nombre === "confirmar_limpieza") {
-                ventana.confirmacion.preguntar(
-                    "Retirar lo que sobra",
-                    "Se van a retirar " + panel.total + " en " + panel.entradas.count + " entradas revisadas.\n\n" +
-                    "Lo protegido por la lista NUNCA no se toca, y las revisiones de snaps las retira su propia " +
-                    "tarea, que corre como root.",
-                    () => panel.limpiar(true))
-            } else if (nombre === "ayuda_terminal") {
-                ventana.mensajes.info("Lo mismo sin la ventana: main.sh estado · main.sh limpiar · main.sh limpiar --aplicar")
+                ventana.confirmar({ titulo: "Retirar lo que sobra", consecuencias: panel.consecuencias(""),
+                                    operacionTexto: "Eliminación", textoAceptar: "Retirar " + panel.cuantoRetira(""),
+                                    icono: "edit-delete", destructiva: true },
+                                  () => panel.limpiar(true))
+            } else if (nombre === "carpeta") {
+                dialogoCarpeta.abrir(ventana.mapa.carpeta)
+            } else if (nombre === "pista") {
+                ventana.mensajes.mostrarPista(datos.texto)
             }
         }
+    }
+
+    ElegirCarpeta {
+        id: dialogoCarpeta
+        objectName: "dialogoCarpeta"
+        titulo: "Elegir la carpeta del mapa"
+        onElegida: ruta => { ventana.mapa.fijarCarpeta(ruta); ventana.vista = "mapa" }
     }
 
     ColumnLayout {
@@ -237,7 +244,7 @@ VentanaBase {
             }
 
             // página 1 — el mapa del espacio, que vino de filesystem-studio el 2026-12-07
-            VistaMapa { mapa: ventana.mapa }
+            VistaMapa { mapa: ventana.mapa; escritorio: ventana.escritorio }
 
             // página 2 — qué ocupa cada tipo de archivo
             VistaExtensiones { mapa: ventana.mapa }

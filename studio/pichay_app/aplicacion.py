@@ -63,6 +63,9 @@ def construir(app: Aplicacion) -> dict:
     mapa = Mapa(consola, tareas)
     # los avisos sin decisión van a las notificaciones de KDE, nunca a una franja dentro de la ventana
     panel.aviso.connect(lambda titulo, cuerpo: notificador.notificar(f"{titulo}\n{cuerpo}", "warn"))
+    # lo efímero (una ruta copiada, un análisis que no pudo empezar) va a la barra de estado
+    panel.pista.connect(lambda texto: interfaz.pedir.emit("pista", {"texto": texto}))
+    mapa.aviso.connect(lambda texto, _tipo: interfaz.pedir.emit("pista", {"texto": texto}))
 
     acciones = Acciones()
     acciones.estandar(NOMBRE, paneles=False, atajos={"ventana.pantalla_completa": "F11"})
@@ -82,9 +85,9 @@ def construir(app: Aplicacion) -> dict:
     acciones.registrar("mapa.carpeta", "Elegir la &carpeta del mapa…", "folder-open", StandardKey.Open, "Mapa",
                        al_disparar=lambda *_: interfaz.pedir.emit("carpeta", {}),
                        descripcion="Qué carpeta se mide en el mapa del espacio")
-    acciones.registrar("disco.terminal", "Abrir en la &terminal", "utilities-terminal", "Ctrl+T", "Disco",
-                       al_disparar=lambda *_: interfaz.pedir.emit("ayuda_terminal", {}),
-                       descripcion="Qué orden escribir para hacer esto mismo sin la ventana")
+    acciones.registrar("disco.terminal", "Abrir una &terminal aquí", "utilities-terminal", "Shift+F4", "Disco",
+                       al_disparar=lambda *_: panel.abrirTerminal(),
+                       descripcion="Una terminal en la carpeta del programa, con «main.sh estado» ya corrido")
 
     def estado() -> None:
         acciones.habilitar("disco.actualizar", not tareas.activa)

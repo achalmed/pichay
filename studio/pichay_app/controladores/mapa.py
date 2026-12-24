@@ -21,7 +21,7 @@ import time
 from gui_comun.format import format_size
 from gui_comun.history_service import HistoryService
 from gui_comun.modelos import ModeloArbol, ModeloLista, ModeloTabla
-from gui_comun.qt import QMimeDatabase, QModelIndex, QObject, Property, Signal, Slot
+from gui_comun.qt import QGuiApplication, QMimeDatabase, QModelIndex, QObject, Property, Signal, Slot
 
 from pichay_app.services import analisis
 
@@ -82,6 +82,13 @@ class Mapa(QObject):
         self._carpeta = ruta
         self.carpetaCambiada.emit()
         self._carpeta_cambiada()
+
+    @Slot(str)
+    def copiarRuta(self, ruta: str) -> None:
+        """La ruta, al portapapeles (el menú de una ruta; se perdió al venir de filesystem-studio)."""
+        if ruta:
+            QGuiApplication.clipboard().setText(ruta)
+            self.aviso.emit("Ruta copiada", "pista")
 
     @Property(str, notify=carpetaCambiada)
     def nombreCarpeta(self) -> str:

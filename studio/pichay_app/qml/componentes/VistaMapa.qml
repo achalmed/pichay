@@ -15,6 +15,7 @@ QQC2.SplitView {
     id: raiz
 
     property var mapa
+    property var escritorio                         // el `Escritorio` de gui-comun: abrir y mostrar en Dolphin
     property string elegido: ""
     property string forma: "anillos"                // anillos · rectangulos
     property string modo: "carpeta"                 // el color de los anillos: carpeta (como Filelight) · tipo
@@ -156,7 +157,7 @@ QQC2.SplitView {
         RowLayout {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: !!raiz.mapa.nodoActual.ruta
-            QQC2.Button { text: "Mostrar en Dolphin"; icon.name: "folder-open-symbolic"; onClicked: ventana.escritorio.mostrarEnGestor(raiz.elegido || raiz.mapa.nodoActual.ruta) }
+            QQC2.Button { objectName: "botonDolphin"; text: "Mostrar en Dolphin"; icon.name: "folder-open-symbolic"; onClicked: raiz.escritorio.mostrarEnDolphin(raiz.elegido || raiz.mapa.nodoActual.ruta) }
             QQC2.ToolButton { icon.name: "overflow-menu"; text: "Más"; display: QQC2.AbstractButton.IconOnly; Accessible.name: "Más órdenes"; onClicked: menuRuta.abrirEn(raiz.elegido || raiz.mapa.nodoActual.ruta, !raiz.elegido) }
         }
         Kirigami.ListSectionHeader { Layout.fillWidth: true; text: "Lo más pesado" }
@@ -231,7 +232,7 @@ QQC2.SplitView {
         }
     }
 
-    MenuRuta { id: menuRuta }
+    MenuRuta { id: menuRuta; mapa: raiz.mapa; escritorio: raiz.escritorio }
 
     // un botón de la barra solo con icono: su texto va en la ayuda y en el nombre accesible
     component Boton: QQC2.ToolButton {
