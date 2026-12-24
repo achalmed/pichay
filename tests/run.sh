@@ -7,7 +7,7 @@ cd "$AQUI"
 echo "── sintaxis ──"
 bash -n main.sh
 for f in lib/*.sh config.sh sbin/pichay-snaps; do bash -n "$f"; done
-/usr/bin/python3 -m py_compile tests/*.py studio/main.py studio/capturar.py studio/pichay_app/*.py \
+/usr/bin/python3 -m py_compile tests/*.py studio/main.py studio/capturar.py studio/muestra.py studio/pichay_app/*.py \
     studio/pichay_app/services/*.py studio/pichay_app/controladores/*.py
 echo "  ok: $(ls lib/*.sh config.sh sbin/pichay-snaps main.sh | wc -l) archivos de Bash y $(find studio tests -name '*.py' | wc -l) de Python"
 
