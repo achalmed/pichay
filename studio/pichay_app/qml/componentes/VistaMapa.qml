@@ -78,8 +78,8 @@ QQC2.SplitView {
                     SelectorSegmentado {
                         titulo: "Forma del espacio"
                         compacto: true
-                        opciones: [{ clave: "anillos", texto: "", icono: "view-statistics", descripcion: "El espacio en anillos (como Filelight)" },
-                                   { clave: "rectangulos", texto: "", icono: "view-grid", descripcion: "El espacio en rectángulos (treemap)" }]
+                        opciones: [{ clave: "anillos", texto: "Anillos", icono: "view-statistics", descripcion: "El espacio en anillos (como Filelight)" },
+                                   { clave: "rectangulos", texto: "Rectángulos", icono: "view-grid", descripcion: "El espacio en rectángulos (treemap)" }]
                         onElegida: clave => raiz.forma = clave
                         Binding on actual { value: raiz.forma }
                     }
@@ -162,7 +162,7 @@ QQC2.SplitView {
         RowLayout {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: !!raiz.mapa.nodoActual.ruta
-            QQC2.Button { objectName: "botonDolphin"; text: "Mostrar en Dolphin"; icon.name: "system-file-manager"; onClicked: raiz.mostrarEnDolphin(); QQC2.ToolTip.text: "Abre Dolphin con esto señalado (Ctrl+D)"; QQC2.ToolTip.visible: hovered; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
+            QQC2.Button { objectName: "botonDolphin"; text: "Mostrar en Dolphin"; Accessible.name: text; icon.name: "system-file-manager"; onClicked: raiz.mostrarEnDolphin(); QQC2.ToolTip.text: "Abre Dolphin con esto señalado (Ctrl+D)"; QQC2.ToolTip.visible: hovered; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
             Boton { objectName: "botonSubir"; icono: "go-up"; texto: "Subir a la carpeta que la contiene (Alt+Flecha arriba)"; enabled: raiz.mapa.hayAnalisis && !raiz.mapa.nodoActual.esRaiz; onClicked: raiz.mapa.subir() }
             Boton { objectName: "botonMasRuta"; icono: "overflow-menu"; texto: "Más órdenes para esta ruta: abrir, usar como carpeta de análisis, copiar"; onClicked: menuRuta.abrirEn(raiz.rutaActiva, !raiz.elegido) }
         }

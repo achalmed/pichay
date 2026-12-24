@@ -198,6 +198,32 @@ class Pulsaciones(unittest.TestCase):
         self.assertIn("no se pudo leer el disco", e["detalle"])
         self.assertTrue(self.r["fallo_tarjeta_visible"])
 
+    # --- sin ratón ------------------------------------------------------------------------------
+    def test_cada_parada_del_tabulador_tiene_nombre(self):
+        """R14: lo que recibe el foco se anuncia. Las dos paradas interiores de la tabla común (su cabecera y
+        su rejilla) son de gui-comun y quedan anotadas en «Para promover»: aquí se exige el nombre de la tabla."""
+        de_la_base = ("HorizontalHeaderView", "QQuickTableView")
+        for vista, paradas in self.r["paradas"].items():
+            self.assertGreater(len(paradas), 5, f"{vista}: el tabulador no recorre la vista")
+            for p in paradas:
+                self.assertNotIn("error", p, p.get("error"))
+                if p["tipo"] in de_la_base:
+                    continue
+                self.assertTrue(p["nombre"].strip(" ,") or p["texto"].strip(),
+                                f"{vista}: una parada del tabulador no tiene nombre: {p}")
+                self.assertFalse(p["nombre"].startswith(","), f"{vista}: nombre accesible vacío: {p}")
+
+    def test_las_listas_se_alcanzan_con_el_tabulador(self):
+        """El resumen y el mapa se usan sin ratón: la lista de lo retirable y la de lo más pesado son paradas."""
+        self.assertIn("listaEntradas", [p["objeto"] for p in self.r["paradas"]["resumen"]])
+        self.assertIn("listaPesados", [p["objeto"] for p in self.r["paradas"]["mapa"]])
+
+    def test_ningun_nombre_se_repite_en_una_vista(self):
+        for vista, paradas in self.r["paradas"].items():
+            nombres = [p["nombre"] or p["texto"] for p in paradas if (p["nombre"] or p["texto"]).strip()]
+            repetidos = {n for n in nombres if nombres.count(n) > 1}
+            self.assertEqual(repetidos, set(), f"{vista}: dos controles se anuncian igual")
+
 
 if __name__ == "__main__":
     unittest.main()

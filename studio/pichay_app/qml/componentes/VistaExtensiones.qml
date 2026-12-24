@@ -92,6 +92,7 @@ QQC2.SplitView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             modelo: raiz.mapa.extensiones
+            Accessible.name: "Todas las extensiones de la carpeta, con su tamaño y cuántos archivos"
             mensajeVacio: "Sin analizar"
             columnas: [{ ancho: 0, minimo: 6, mono: true }, { ancho: 6.5, secundaria: true }, { ancho: 4, alinear: "derecha" }, { ancho: 5, alinear: "derecha", mono: true }, { ancho: 4, alinear: "derecha", secundaria: true }]
         }

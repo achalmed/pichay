@@ -294,6 +294,28 @@ def main(tmp: Path) -> int:
     esperar(30)
     r["ajustes_abre"] = list(abiertos)
 
+    # el recorrido con el tabulador, vista por vista: qué se alcanza sin ratón y cómo se llama cada parada
+    def paradas() -> list[dict]:
+        from PySide6.QtQml import QQmlExpression, qmlContext
+        origen = buscar("selectorVista")
+        guion = ("(function (o) { const out = []; const vistos = new Set(); "
+                 "for (let i = 0; i < 300; i++) { o = o.nextItemInFocusChain(true); if (!o || vistos.has(o)) break; "
+                 "vistos.add(o); out.push({ tipo: String(o).split('(')[0].split('_QML')[0], objeto: o.objectName || '', "
+                 "texto: o.text === undefined ? '' : String(o.text), nombre: o.Accessible ? String(o.Accessible.name || '') : '' }) } "
+                 "return JSON.stringify(out) })(this)")
+        expresion = QQmlExpression(qmlContext(origen), origen, guion)
+        valor = expresion.evaluate()
+        valor = valor[0] if isinstance(valor, tuple) else valor
+        if expresion.hasError():
+            return [{"error": expresion.error().toString()}]
+        return json.loads(valor) if isinstance(valor, str) else [{"error": repr(valor)}]
+
+    r["paradas"] = {}
+    for nombre in ("resumen", "mapa", "extensiones"):
+        acciones.ejecutar(f"ver.{nombre}")
+        esperar(60)
+        r["paradas"][nombre] = paradas()
+
     # si el motor falla, la ventana lo dice con causa y deja de esperar
     (motor.PROGRAMA).write_text("#!/usr/bin/env bash\necho 'no se pudo leer el disco' >&2\nexit 3\n")
     acciones.ejecutar("ver.resumen")
