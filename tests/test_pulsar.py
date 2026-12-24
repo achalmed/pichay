@@ -124,9 +124,9 @@ class Pulsaciones(unittest.TestCase):
     def test_el_resumen_dice_las_tres_cifras_de_un_vistazo(self):
         libre, recuperable, tareas = self.r["indicadores"]
         self.assertEqual((libre["valor"], libre["nivel"]), ("22,0 GB", "positivo"))
-        self.assertIn("umbral de 15 GB", libre["detalle"])
+        self.assertEqual(libre["detalle"], "umbral: 15 GB")
         self.assertEqual(recuperable["valor"], "2,1 GB")
-        self.assertIn("4 de 10", recuperable["detalle"])
+        self.assertEqual(recuperable["detalle"], "4 de 10 entradas")
         self.assertEqual(tareas["valor"], "2 de 3")
         self.assertIn("2 corridas saltadas", tareas["detalle"])
         self.assertNotEqual(tareas["nivel"], "positivo", "una corrida saltada no es «todo bien»")
@@ -134,15 +134,14 @@ class Pulsaciones(unittest.TestCase):
     def test_lo_retirable_va_de_mayor_a_menor(self):
         self.assertEqual(self.r["orden_entradas"], ["navegador", "snaps", "cache-usuario", "paquetes-cli"])
 
-    def test_el_estado_de_una_unidad_se_dice_con_palabras_e_icono(self):
+    def test_el_estado_de_una_unidad_se_dice_con_palabras(self):
         """R16: una unidad que se saltó sale `Result=success`; el estado no puede ir solo en color."""
         por_nombre = {u["nombre"]: u for u in self.r["unidades"]}
         saltada = por_nombre["pichay-snaps.timer"]
         self.assertEqual((saltada["estado"], saltada["nivel"]), ("saltó 2", "neutro"))
-        self.assertIn("2 corridas", saltada["detalle"])
-        self.assertTrue(saltada["icono"])
+        self.assertEqual(saltada["detalle"], "el equipo no estaba enchufado a la corriente")
         sana = por_nombre["pichay-limpiar.timer"]
-        self.assertEqual((sana["estado"], sana["nivel"]), ("corre", "positivo"))
+        self.assertEqual((sana["estado"], sana["nivel"], sana["detalle"]), ("corre", "positivo", ""))
 
     def test_las_fechas_de_las_unidades_van_redactadas(self):
         for u in self.r["unidades"]:
@@ -151,7 +150,7 @@ class Pulsaciones(unittest.TestCase):
 
     def test_la_barra_de_estado_dice_cuando_se_leyo_y_que(self):
         self.assertRegex(self.r["barra_estado"], r"Leído a las \d\d:\d\d")      # el dato lleva su hora
-        self.assertIn("10 entradas", self.r["barra_estado"])
+        self.assertLessEqual(len(self.r["barra_estado"]), 20, "la barra de estado no repite lo que ya dice la vista")
 
     def test_elegir_una_entrada_ensena_sus_dos_ordenes_y_solo_las_suyas(self):
         self.assertEqual(self.r["elegida"], "navegador")
@@ -171,7 +170,7 @@ class Pulsaciones(unittest.TestCase):
 
     def test_lo_que_no_actua_va_plegado_y_se_despliega(self):
         self.assertTrue(self.r["inactivas_plegadas"])
-        self.assertTrue(self.r["inactivas_pulsado"], "no se encontró «Hoy no actúan»")
+        self.assertTrue(self.r["inactivas_pulsado"], "no se encontró «No actúan»")
         self.assertTrue(self.r["inactivas_desplegadas"])
 
     def test_las_vistas_se_cambian_por_su_accion(self):
@@ -217,6 +216,14 @@ class Pulsaciones(unittest.TestCase):
         """El resumen y el mapa se usan sin ratón: la lista de lo retirable y la de lo más pesado son paradas."""
         self.assertIn("listaEntradas", [p["objeto"] for p in self.r["paradas"]["resumen"]])
         self.assertIn("listaPesados", [p["objeto"] for p in self.r["paradas"]["mapa"]])
+
+    def test_el_tabulador_sigue_el_orden_de_lectura_en_el_resumen(self):
+        """La lista y, después, «No actúan». Los dos botones de la fila elegida no son paradas: con el teclado
+        son Intro y Suprimir sobre la fila (hasta la ronda 2 iban detrás del pie de la lista)."""
+        objetos = [p["objeto"] for p in self.r["paradas"]["resumen"]]
+        self.assertLess(objetos.index("listaEntradas"), objetos.index("botonInactivas"))
+        self.assertEqual(objetos[-1], "botonInactivas")
+        self.assertNotIn("botonSimularElegida", objetos)
 
     def test_ningun_nombre_se_repite_en_una_vista(self):
         for vista, paradas in self.r["paradas"].items():

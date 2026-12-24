@@ -18,7 +18,7 @@ QQC2.SplitView {
     ColumnLayout {
         QQC2.SplitView.fillWidth: true
         spacing: 0
-        Kirigami.ListSectionHeader { Layout.fillWidth: true; text: "Las doce extensiones que más ocupan" }
+        Kirigami.ListSectionHeader { Layout.fillWidth: true; text: "Las que más ocupan" }
         Kirigami.PlaceholderMessage {
             visible: !raiz.mapa.hayAnalisis
             Layout.fillWidth: true
@@ -26,7 +26,6 @@ QQC2.SplitView {
             Layout.margins: Kirigami.Units.gridUnit * 2
             icon.name: "office-chart-bar"
             text: "Sin analizar"
-            explanation: "«Analizar la carpeta» (Ctrl+M o F5) la recorre y dice qué tipos de archivo la ocupan."
         }
         Repeater {
             model: raiz.mapa.barrasExtensiones
@@ -85,7 +84,7 @@ QQC2.SplitView {
             Layout.fillWidth: true
             RowLayout {
                 anchors.fill: parent
-                QQC2.Label { text: "Todas las extensiones"; font.bold: true; Layout.fillWidth: true; Layout.leftMargin: Kirigami.Units.smallSpacing }
+                QQC2.Label { text: "Todas"; font.bold: true; Layout.fillWidth: true; Layout.leftMargin: Kirigami.Units.smallSpacing }
             }
         }
         TablaDatos {
@@ -93,7 +92,7 @@ QQC2.SplitView {
             Layout.fillHeight: true
             modelo: raiz.mapa.extensiones
             Accessible.name: "Todas las extensiones de la carpeta, con su tamaño y cuántos archivos"
-            mensajeVacio: "Sin analizar"
+            mensajeVacio: ""
             columnas: [{ ancho: 0, minimo: 6, mono: true }, { ancho: 6.5, secundaria: true }, { ancho: 4, alinear: "derecha" }, { ancho: 5, alinear: "derecha", mono: true }, { ancho: 4, alinear: "derecha", secundaria: true }]
         }
     }

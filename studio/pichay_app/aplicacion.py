@@ -103,47 +103,47 @@ def construir(app: Aplicacion) -> dict:
 
     acciones.registrar("disco.actualizar", "&Actualizar", "view-refresh", StandardKey.Refresh, "Disco",
                        al_disparar=actualizar,
-                       descripcion="En el resumen relee el disco, las entradas y las tareas; en el mapa, la carpeta")
-    acciones.registrar("disco.simular", "&Simular la limpieza", "view-preview", "Ctrl+E", "Disco",
+                       descripcion="Relee el disco o la carpeta")
+    acciones.registrar("disco.simular", "&Simular", "view-preview", "Ctrl+E", "Disco",
                        al_disparar=lambda *_: panel.limpiar(False),
-                       descripcion="Ensaya: dice qué retiraría y cuánto liberaría, sin tocar nada")
+                       descripcion="Dice qué se retiraría, sin tocar nada")
     # retirar es una eliminación: la base no la ejecuta al dispararla, pide antes la confirmación con estas
     # consecuencias (qué entradas y cuánto cada una), venga del menú, de un botón, de la paleta o de un atajo
     acciones.registrar("disco.limpiar", "&Retirar lo que sobra…", "edit-delete", "Ctrl+Return", "Disco",
                        al_disparar=lambda *_: panel.limpiar(True),
-                       descripcion="Retira de verdad todo lo que hoy actúa; pregunta antes",
+                       descripcion="Retira todo lo retirable",
                        operacion="eliminacion", consecuencias=lambda: panel.consecuencias(""))
-    acciones.registrar("disco.simular_elegida", "Simular solo la entrada &elegida", "view-preview", None, "Disco",
+    acciones.registrar("disco.simular_elegida", "Simular la &elegida", "view-preview", None, "Disco",
                        al_disparar=lambda *_: panel.elegida and panel.limpiar(False, panel.elegida),
-                       descripcion="Ensaya la limpieza de la entrada elegida en la lista (Intro sobre ella)")
-    acciones.registrar("disco.limpiar_elegida", "Retirar solo la entrada e&legida…", "edit-delete", None, "Disco",
+                       descripcion="Simula solo la entrada elegida")
+    acciones.registrar("disco.limpiar_elegida", "Retirar la e&legida…", "edit-delete", None, "Disco",
                        al_disparar=lambda *_: panel.elegida and panel.limpiar(True, panel.elegida),
-                       descripcion="Retira solo la entrada elegida en la lista (Supr sobre ella); pregunta antes",
+                       descripcion="Retira solo la entrada elegida",
                        operacion="eliminacion", consecuencias=lambda: panel.consecuencias(panel.elegida))
-    acciones.registrar("disco.terminal", "Abrir una &terminal aquí", "utilities-terminal", "Shift+F4", "Disco",
+    acciones.registrar("disco.terminal", "Abrir una &terminal", "utilities-terminal", "Shift+F4", "Disco",
                        al_disparar=lambda *_: panel.abrirTerminal(),
-                       descripcion="Una terminal en la carpeta del programa, con «main.sh estado» ya corrido")
+                       descripcion="Terminal en la carpeta del programa")
 
-    acciones.registrar("mapa.analizar", "&Analizar la carpeta", "office-chart-pie", "Ctrl+M", "Mapa",
+    acciones.registrar("mapa.analizar", "&Analizar", "office-chart-pie", "Ctrl+M", "Mapa",
                        al_disparar=lambda *_: mapa.analizar(),
-                       descripcion="Recorre la carpeta entera y dibuja qué ocupa cada cosa")
-    acciones.registrar("mapa.carpeta", "Elegir la &carpeta del mapa…", "folder-open", StandardKey.Open, "Mapa",
+                       descripcion="Mide la carpeta")
+    acciones.registrar("mapa.carpeta", "Elegir &carpeta…", "folder-open", StandardKey.Open, "Mapa",
                        al_disparar=pedir("carpeta"),
-                       descripcion="Qué carpeta se mide en el mapa del espacio")
-    acciones.registrar("mapa.subir", "&Subir a la carpeta que la contiene", "go-up", "Alt+Up", "Mapa",
+                       descripcion="La carpeta que mide el mapa")
+    acciones.registrar("mapa.subir", "&Subir", "go-up", "Alt+Up", "Mapa",
                        al_disparar=lambda *_: mapa.subir(),
-                       descripcion="En el mapa, sale de la carpeta que se mira (lo mismo que pulsar el centro de los anillos)")
+                       descripcion="Sube a la carpeta que la contiene")
     acciones.registrar("mapa.dolphin", "Mostrar en &Dolphin", "system-file-manager", "Ctrl+D", "Mapa",
                        al_disparar=pedir("dolphin"),
-                       descripcion="Abre Dolphin con lo elegido en el mapa (o la carpeta que se mira) señalado")
+                       descripcion="Señala en Dolphin lo elegido en el mapa")
 
     for i, (nombre, texto, icono) in enumerate((("resumen", "&Resumen", "dialog-information"),
-                                                ("mapa", "&Mapa del espacio", "office-chart-pie"),
+                                                ("mapa", "&Mapa", "office-chart-pie"),
                                                 ("extensiones", "&Extensiones", "office-chart-bar")), start=1):
         acciones.registrar(f"ver.{nombre}", texto, icono, f"Ctrl+{i}", "Ver", al_disparar=pedir("vista", nombre=nombre),
-                           descripcion=f"Enseña la vista «{texto.replace('&', '')}»")
+                           descripcion=f"Vista «{texto.replace('&', '')}»")
     acciones.registrar("ver.salida", "Panel de &salida", "utilities-terminal", "F4", "Ver", marcable=True,
-                       descripcion="Lo que escribió la última simulación o limpieza, y el registro de la sesión")
+                       descripcion="Salida de la última orden")
 
     # todas las acciones están en el menú (R9): quien no recuerda un atajo lo encuentra ahí, y lo que no procede
     # se ve desactivado en vez de desaparecer

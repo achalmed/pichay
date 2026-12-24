@@ -32,15 +32,13 @@ def estado_de_unidad(u: motor.Unidad) -> tuple[str, str, str, str]:
     """(estado, nivel, icono, detalle) de una unidad: lo que systemd no dice con un fallo, dicho con palabras.
 
     Una unidad sin instalar y una que se saltó su corrida salen `Result=success`; por eso el estado va en texto
-    y con icono, no solo en color."""
+    no solo en color."""
     if not u.instalada:
-        return ("sin instalar", "negativo", "dialog-error-symbolic",
-                f"no está instalada: «main.sh instalar --aplicar» la pone · {u.que}")
+        return ("sin instalar", "negativo", "",
+                "main.sh instalar --aplicar")
     if u.saltadas:
-        motivo = f": {u.motivo_salto}" if u.motivo_salto else ""
-        return (f"saltó {u.saltadas}", "neutro", "dialog-warning-symbolic",
-                f"se saltó {plural(u.saltadas, 'corrida', 'corridas')}{motivo}")
-    return ("corre", "positivo", "checkmark-symbolic", u.que)
+        return (f"saltó {u.saltadas}", "neutro", "", u.motivo_salto or "")
+    return ("corre", "positivo", "", "")
 
 
 class Panel(QObject):
@@ -96,9 +94,9 @@ class Panel(QObject):
         if not self._error:
             return {}
         return {"descripcion": "No se pudo leer el estado del disco",
-                "causa": "El programa de terminal no dio los datos, o los dio en una forma que esta ventana no entiende.",
+                "causa": "«main.sh datos» no respondió o su salida no se entiende.",
                 "recurso": str(motor.PROGRAMA),
-                "accion": "Compruebe en una terminal que «main.sh datos» responde y vuelva a mirar el disco (F5).",
+                "accion": "Pruebe «main.sh datos» en una terminal y actualice (F5).",
                 "detalle": self._error}
 
     @Property(bool, notify=cambiado)
@@ -138,9 +136,8 @@ class Panel(QObject):
             return "sin datos todavía"
         e = self._estado
         if e.aviso:
-            return f"bajo el umbral de {e.umbral_gb} GB: conviene retirar algo"
-        sobra = e.libre_bytes - e.umbral_gb * GIB
-        return f"{tamano(sobra)} sobre el umbral de {e.umbral_gb} GB"
+            return f"bajo el umbral de {e.umbral_gb} GB"
+        return f"umbral: {e.umbral_gb} GB"
 
     @Property(str, notify=cambiado)
     def resumenUnidades(self):
@@ -173,25 +170,21 @@ class Panel(QObject):
         sanas = len(e.unidades) - len(e.unidades_enfermas)
         sin_instalar = any(not u.instalada for u in e.unidades)
         return [
-            {"clave": "libre", "valor": tamano(e.libre_bytes), "rotulo": "libres en el disco",
+            {"clave": "libre", "valor": tamano(e.libre_bytes), "rotulo": "libres",
              "detalle": self.resumenDisco, "nivel": self.nivelDisco if e.aviso else "positivo",
              "icono": "drive-harddisk-symbolic"},
-            {"clave": "recuperable", "valor": tamano(e.total_bytes), "rotulo": "se pueden retirar hoy",
-             "detalle": f"en {len(actuan)} de {plural(len(e.entradas), 'entrada', 'entradas')}",
+            {"clave": "recuperable", "valor": tamano(e.total_bytes), "rotulo": "retirables",
+             "detalle": f"{len(actuan)} de {plural(len(e.entradas), 'entrada', 'entradas')}",
              "icono": "edit-delete-symbolic"},
             {"clave": "tareas", "valor": f"{sanas} de {len(e.unidades)}",
-             "rotulo": "tareas programadas corren", "detalle": self.resumenUnidades,
+             "rotulo": "tareas corren", "detalle": "" if not e.unidades_enfermas else self.resumenUnidades,
              "nivel": "positivo" if not e.unidades_enfermas else ("negativo" if sin_instalar else "neutro"),
              "icono": "chronometer-symbolic"},
         ]
 
     @Property(str, notify=cambiado)
     def tituloRetirable(self) -> str:
-        e = self._estado
-        if e is None:
-            return "Lo que se puede retirar"
-        return (f"Lo que se puede retirar · {self._entradas.rowCount()} de "
-                f"{plural(len(e.entradas), 'entrada', 'entradas')} · {tamano(e.total_bytes)}")
+        return "Retirable"          # cuánto y en cuántas entradas ya lo dice la tira de arriba
 
     @Property(int, notify=cambiado)
     def cuantasInactivas(self) -> int:
@@ -204,8 +197,7 @@ class Panel(QObject):
             return "No se pudo leer el disco"
         if self._estado is None or self._leido is None:
             return "Mirando el disco…" if self._cargando else ""
-        return (f"Leído a las {self._leido:%H:%M} · {plural(len(self._estado.entradas), 'entrada revisada', 'entradas revisadas')}"
-                f" · {plural(len(self._estado.unidades), 'tarea', 'tareas')}")
+        return f"Leído a las {self._leido:%H:%M}"
 
     # --- la entrada elegida ------------------------------------------------
     @Property(str, notify=elegidaCambiada)
@@ -254,12 +246,11 @@ class Panel(QObject):
             return ""
         actuan = [x for x in self._estado.entradas if x.actua and (not solo or x.id == solo)]
         lineas = [f"• {x.id}: {tamano(x.libera_bytes)} en {plural(x.elementos, 'elemento', 'elementos')}"
-                  + (" (pide root: lo retira su tarea del sistema)" if x.pide_root else "") for x in actuan]
+                  + (" (pide root)" if x.pide_root else "") for x in actuan]
         if not lineas:
-            return "Hoy no hay nada que retirar: ninguna entrada pasa de su umbral."
+            return "Nada que retirar."
         total = sum(x.libera_bytes for x in actuan)
-        return (f"Se van a retirar {tamano(total)}:\n\n" + "\n".join(lineas) +
-                "\n\nLo protegido por la lista NUNCA no se toca. Lo retirado no vuelve: no pasa por la papelera.")
+        return f"{tamano(total)}, sin pasar por la papelera:\n\n" + "\n".join(lineas)
 
     @Slot(result=str)
     @Slot(str, result=str)
@@ -282,7 +273,7 @@ class Panel(QObject):
             orden = [otra] if otra else []
         if orden and self._lanzar(orden, cwd=str(REPO)):
             return True
-        self.pista.emit("No hay terminal que abrir. Lo mismo sin la ventana: main.sh estado · main.sh limpiar")
+        self.pista.emit("No se encontró ninguna terminal")
         return False
 
     @Property(str, constant=True)
@@ -300,14 +291,14 @@ class Panel(QObject):
         aplicar, solo, libre_antes = orden
         de = f" de «{solo}»" if solo else ""
         if not aplicar:
-            self.pista.emit(f"Simulación{de}: se retirarían {self.cuantoRetira(solo)}. No se tocó nada.")
+            self.pista.emit(f"Simulación{de}: {self.cuantoRetira(solo)}")
             self.salidaPedida.emit()
             self.actualizar()
             return
         self._tras_leer = lambda: self.pista.emit(
-            f"Retirado{de}: ahora hay {self.libre} libres"
-            + (f" ({tamano(self._estado.libre_bytes - libre_antes)} más que antes)."
-               if self._estado and self._estado.libre_bytes > libre_antes else "."))
+            f"Retirado{de}: {self.libre} libres"
+            + (f" (+{tamano(self._estado.libre_bytes - libre_antes)})"
+               if self._estado and self._estado.libre_bytes > libre_antes else ""))
         self.actualizar()
 
     def _recibir(self, valor=None, *_) -> None:
@@ -333,7 +324,7 @@ class Panel(QObject):
         mayor = max((x.libera_bytes for x in e.entradas if x.actua), default=0) or 1
 
         def fila(x: motor.Entrada) -> dict:
-            return dict(id=x.id, que=x.que, libera=tamano(x.libera_bytes) if x.actua else "—",
+            return dict(id=x.id, que=x.que.removesuffix("; pide root"), libera=tamano(x.libera_bytes) if x.actua else "—",
                         liberaBytes=x.libera_bytes, elementos=x.elementos, actua=x.actua,
                         motivo=x.motivo or "", pideRoot=x.pide_root,
                         fraccion=x.libera_bytes / mayor if x.actua else 0.0)
@@ -353,7 +344,7 @@ class Panel(QObject):
         ventana (regla del ecosistema). Solo se avisa de lo que el usuario no puede ver de un vistazo."""
         malas = self._estado.unidades_enfermas
         if malas:
-            self.aviso.emit("Pichay: una tarea no está corriendo", self.resumenUnidades)
+            self.aviso.emit("Pichay: una tarea no corre", self.resumenUnidades)
 
 
 def _lanzar_suelto(orden: list[str], cwd: str | None = None) -> bool:

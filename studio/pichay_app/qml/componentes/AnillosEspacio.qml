@@ -113,17 +113,12 @@ Item {
         width: raiz.centro * 1.6
         QQC2.Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: raiz.mapa ? raiz.mapa.nodoActual.nombre || "" : ""; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; maximumLineCount: 2; elide: Text.ElideRight; font.bold: true }
         QQC2.Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: raiz.mapa ? raiz.mapa.nodoActual.tamano || "" : ""; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor }
-        QQC2.Label {
-            width: parent.width; horizontalAlignment: Text.AlignHCenter
-            visible: !!raiz.mapa && !raiz.mapa.nodoActual.esRaiz && raiz.mapa.hayAnalisis
-            text: "clic: subir"; font: Kirigami.Theme.smallFont; color: Kirigami.Theme.disabledTextColor
-        }
     }
     // lo que hay bajo el ratón
     QQC2.Label {
         visible: raiz.encima !== null
         anchors { left: parent.left; bottom: parent.bottom; margins: Kirigami.Units.smallSpacing }
-        text: raiz.encima ? raiz.encima.nombre + " · " + raiz.encima.texto + (raiz.encima.carpeta && !raiz.encima.resto ? " · clic: entrar en esta carpeta" : "") : ""
+        text: raiz.encima ? raiz.encima.nombre + " · " + raiz.encima.texto + "" : ""
         padding: Kirigami.Units.smallSpacing
         background: Rectangle { color: Kirigami.Theme.backgroundColor; border.color: Kirigami.Theme.disabledTextColor; radius: Kirigami.Units.cornerRadius }
     }
@@ -131,7 +126,7 @@ Item {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
         visible: raiz.segmentos.length === 0
-        text: raiz.mapa && raiz.mapa.hayAnalisis ? "Carpeta vacía" : "Sin analizar: F5"
+        text: raiz.mapa && raiz.mapa.hayAnalisis ? "Carpeta vacía" : "Sin analizar"
         icon.name: "view-statistics"
     }
 }

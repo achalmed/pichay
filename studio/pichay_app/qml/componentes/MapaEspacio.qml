@@ -54,7 +54,7 @@ Item {
             HoverHandler { id: encima }
             QQC2.ToolTip.visible: encima.hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
-            QQC2.ToolTip.text: modelData.nombre + " · " + modelData.texto + (carpeta ? " · carpeta (clic: entrar)" : "")
+            QQC2.ToolTip.text: modelData.nombre + " · " + modelData.texto + ""
             TapHandler { onTapped: raiz.elegir(celda.modelData.ruta, celda.carpeta && !celda.modelData.resto) }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: raiz.menu(celda.modelData.ruta, celda.carpeta) }
         }
@@ -63,7 +63,7 @@ Item {
         anchors.centerIn: parent
         width: parent.width - Kirigami.Units.gridUnit * 4
         visible: raiz.rects.length === 0
-        text: raiz.mapa && raiz.mapa.hayAnalisis ? "Carpeta vacía" : "Analice la carpeta (F5) para ver cómo se reparte su espacio"
+        text: raiz.mapa && raiz.mapa.hayAnalisis ? "Carpeta vacía" : "Sin analizar"
         icon.name: "office-chart-pie"
     }
 }

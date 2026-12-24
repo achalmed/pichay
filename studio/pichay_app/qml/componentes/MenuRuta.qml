@@ -13,9 +13,9 @@ QQC2.Menu {
     property var mapa
     property var escritorio
     function abrirEn(ruta, carpeta) { menu.ruta = ruta; menu.carpeta = !!carpeta; popup() }
-    QQC2.MenuItem { objectName: "menuRutaAbrir"; text: "Abrir con su aplicación"; icon.name: "document-open"; onTriggered: menu.escritorio.abrirConAplicacion(menu.ruta) }
+    QQC2.MenuItem { objectName: "menuRutaAbrir"; text: "Abrir"; icon.name: "document-open"; onTriggered: menu.escritorio.abrirConAplicacion(menu.ruta) }
     QQC2.MenuItem { objectName: "menuRutaDolphin"; text: "Mostrar en Dolphin"; icon.name: "folder-open-symbolic"; onTriggered: menu.escritorio.mostrarEnDolphin(menu.ruta) }
-    QQC2.MenuItem { objectName: "menuRutaUsar"; visible: menu.carpeta; height: visible ? implicitHeight : 0; text: "Usar como carpeta de análisis"; icon.name: "folder-open"; onTriggered: menu.mapa.fijarCarpeta(menu.ruta) }
+    QQC2.MenuItem { objectName: "menuRutaUsar"; visible: menu.carpeta; height: visible ? implicitHeight : 0; text: "Analizar esta carpeta"; icon.name: "folder-open"; onTriggered: menu.mapa.fijarCarpeta(menu.ruta) }
     QQC2.MenuSeparator {}
     QQC2.MenuItem { objectName: "menuRutaCopiar"; text: "Copiar la ruta"; icon.name: "edit-copy"; onTriggered: menu.mapa.copiarRuta(menu.ruta) }
 }

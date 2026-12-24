@@ -45,7 +45,7 @@ QQC2.SplitView {
         modelo: raiz.mapa.arbol
         expandirAlCargar: 1
         ordenable: true
-        mensajeVacio: "Sin analizar: Ctrl+M"
+        mensajeVacio: ""
         iconoVacio: "folder"
         columnas: [{ ancho: 0, minimo: 8, conIcono: true }, { ancho: 4.5, alinear: "derecha", mono: true }, { ancho: 3.5, alinear: "derecha", secundaria: true }, { ancho: 3.5, alinear: "derecha", secundaria: true, estrecho: true }]
         onFilaActualCambiada: fila => { const r = raiz.mapa.rutaArbol(arbol.indiceDe(fila)); if (r) raiz.mapa.irA(r) }
@@ -68,7 +68,7 @@ QQC2.SplitView {
                         titulo: "Árbol"
                         OpcionColor {
                             icon.name: "view-list-tree"
-                            descripcion: raiz.conArbol ? "Ocultar el árbol de carpetas" : "Mostrar el árbol de carpetas a la izquierda"
+                            descripcion: raiz.conArbol ? "Ocultar el árbol" : "Mostrar el árbol"
                             Accessible.name: "Árbol de carpetas" + (raiz.conArbol ? ", visible" : "")
                             elegida: raiz.conArbol
                             compacta: true
@@ -78,28 +78,23 @@ QQC2.SplitView {
                     SelectorSegmentado {
                         titulo: "Forma del espacio"
                         compacto: true
-                        opciones: [{ clave: "anillos", texto: "Anillos", icono: "view-statistics", descripcion: "El espacio en anillos (como Filelight)" },
-                                   { clave: "rectangulos", texto: "Rectángulos", icono: "view-grid", descripcion: "El espacio en rectángulos (treemap)" }]
+                        opciones: [{ clave: "anillos", texto: "Anillos", icono: "view-statistics", descripcion: "En anillos" },
+                                   { clave: "rectangulos", texto: "Rectángulos", icono: "view-grid", descripcion: "En rectángulos" }]
                         onElegida: clave => raiz.forma = clave
                         Binding on actual { value: raiz.forma }
                     }
                     SelectorSegmentado {
                         visible: raiz.forma === "anillos"
                         titulo: "Color de los anillos"
-                        opciones: [{ clave: "carpeta", texto: "Por carpeta", descripcion: "Cada carpeta del primer anillo con su color, y lo que hay dentro, del mismo" },
-                                   { clave: "tipo", texto: "Por tipo", descripcion: "Cada archivo con el color de su tipo (documentos, imágenes, código…)" }]
+                        opciones: [{ clave: "carpeta", texto: "Por carpeta", descripcion: "Un color por carpeta" },
+                                   { clave: "tipo", texto: "Por tipo", descripcion: "Un color por tipo de archivo" }]
                         onElegida: clave => raiz.modo = clave
                         Binding on actual { value: raiz.modo }
                     }
                 }
                 Item { Layout.fillWidth: true }
-                QQC2.Label {
-                    text: raiz.mapa.nodoActual.tamano ? raiz.mapa.nodoActual.tamano + " · " + raiz.mapa.nodoActual.porcentaje + " del total" : ""
-                    color: Kirigami.Theme.disabledTextColor
-                    Layout.rightMargin: Kirigami.Units.smallSpacing
-                }
                 Boton {
-                    icono: "view-refresh"; texto: "Reanalizar esta carpeta: lee de nuevo del disco toda esta rama (también lo editado en su sitio)"
+                    icono: "view-refresh"; texto: "Reanalizar esta carpeta"
                     enabled: raiz.mapa.hayAnalisis && !!raiz.mapa.nodoActual.ruta
                     onClicked: raiz.mapa.reanalizarCarpeta(raiz.mapa.nodoActual.ruta)
                 }
@@ -153,8 +148,9 @@ QQC2.SplitView {
         spacing: 0
         Kirigami.Heading { level: 3; text: raiz.mapa.nodoActual.nombre || "Lo más pesado"; elide: Text.ElideMiddle; Layout.fillWidth: true; Layout.margins: Kirigami.Units.smallSpacing }
         QQC2.Label {
-            visible: !!raiz.mapa.nodoActual.nombre
-            text: (raiz.mapa.nodoActual.archivos || 0) + " archivos · " + (raiz.mapa.nodoActual.carpetas || 0) + " carpetas" + (raiz.mapa.nodoActual.error ? " · " + raiz.mapa.nodoActual.error : "")
+            // en la raíz, el tamaño y la cuenta ya están en la barra de estado: aquí solo dentro de una carpeta
+            visible: !!raiz.mapa.nodoActual.nombre && (!raiz.mapa.nodoActual.esRaiz || !!raiz.mapa.nodoActual.error)
+            text: raiz.mapa.nodoActual.tamano + " · " + raiz.mapa.nodoActual.porcentaje + " · " + (raiz.mapa.nodoActual.archivos || 0) + " archivos · " + (raiz.mapa.nodoActual.carpetas || 0) + " carpetas" + (raiz.mapa.nodoActual.error ? " · " + raiz.mapa.nodoActual.error : "")
             color: raiz.mapa.nodoActual.error ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.disabledTextColor
             font: Kirigami.Theme.smallFont
             Layout.leftMargin: Kirigami.Units.smallSpacing
@@ -162,9 +158,9 @@ QQC2.SplitView {
         RowLayout {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: !!raiz.mapa.nodoActual.ruta
-            QQC2.Button { objectName: "botonDolphin"; text: "Mostrar en Dolphin"; Accessible.name: text; icon.name: "system-file-manager"; onClicked: raiz.mostrarEnDolphin(); QQC2.ToolTip.text: "Abre Dolphin con esto señalado (Ctrl+D)"; QQC2.ToolTip.visible: hovered; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
-            Boton { objectName: "botonSubir"; icono: "go-up"; texto: "Subir a la carpeta que la contiene (Alt+Flecha arriba)"; enabled: raiz.mapa.hayAnalisis && !raiz.mapa.nodoActual.esRaiz; onClicked: raiz.mapa.subir() }
-            Boton { objectName: "botonMasRuta"; icono: "overflow-menu"; texto: "Más órdenes para esta ruta: abrir, usar como carpeta de análisis, copiar"; onClicked: menuRuta.abrirEn(raiz.rutaActiva, !raiz.elegido) }
+            QQC2.Button { objectName: "botonDolphin"; text: "Mostrar en Dolphin"; Accessible.name: text; icon.name: "system-file-manager"; onClicked: raiz.mostrarEnDolphin()}
+            Boton { objectName: "botonSubir"; icono: "go-up"; texto: "Subir"; enabled: raiz.mapa.hayAnalisis && !raiz.mapa.nodoActual.esRaiz; onClicked: raiz.mapa.subir() }
+            Boton { objectName: "botonMasRuta"; icono: "overflow-menu"; texto: "Más órdenes"; onClicked: menuRuta.abrirEn(raiz.rutaActiva, !raiz.elegido) }
         }
         Kirigami.ListSectionHeader { Layout.fillWidth: true; text: "Lo más pesado" }
         ListView {
@@ -219,7 +215,7 @@ QQC2.SplitView {
                 onClicked: { lista.currentIndex = index; lista.forceActiveFocus(); raiz.elegir(ruta, carpeta) }
                 TapHandler { acceptedButtons: Qt.RightButton; onTapped: menuRuta.abrirEn(fila.ruta, fila.carpeta) }
                 Accessible.name: nombre + ", " + texto + ", " + porcentaje + (carpeta ? ", carpeta: entrar" : "")
-                QQC2.ToolTip.text: fila.carpeta ? "Entrar en " + fila.nombre : fila.nombre
+                QQC2.ToolTip.text: fila.nombre
                 QQC2.ToolTip.visible: hovered
                 QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 contentItem: ColumnLayout {
@@ -255,7 +251,7 @@ QQC2.SplitView {
                     }
                 }
             }
-            Kirigami.PlaceholderMessage { anchors.centerIn: parent; width: parent.width - Kirigami.Units.gridUnit * 2; visible: lista.count === 0; text: raiz.mapa.hayAnalisis ? "Carpeta vacía" : "Sin analizar"; explanation: raiz.mapa.hayAnalisis ? "" : "«Analizar la carpeta» (Ctrl+M o F5) la recorre y dice qué ocupa cada cosa."; icon.name: "office-chart-pie" }
+            Kirigami.PlaceholderMessage { anchors.centerIn: parent; width: parent.width - Kirigami.Units.gridUnit * 2; visible: lista.count === 0; text: raiz.mapa.hayAnalisis ? "Carpeta vacía" : "Sin analizar"; icon.name: "office-chart-pie" }
         }
     }
 

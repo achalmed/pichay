@@ -48,7 +48,6 @@ Item {
         width: parent.width - Diseno.seccion * 2
         icon.name: "drive-harddisk"
         text: "Mirando el disco…"
-        explanation: "Se recorren las cachés y se pregunta por las tareas: unos segundos."
     }
 
     ColumnLayout {
@@ -98,18 +97,22 @@ Item {
                 Layout.rightMargin: Diseno.margenPagina
                 spacing: Diseno.holgado
                 Accessible.role: Accessible.ListItem
-                Accessible.name: model.nombre + ": " + model.estado + ". " + model.detalle
+                Accessible.name: model.nombre + ": " + model.estado + ". " + model.que + (model.detalle ? ". " + model.detalle : "")
                                  + (model.instalada ? ". Próxima corrida: " + model.proxima + "; última: " + model.ultima : "")
-                Item {          // el estado, siempre en la misma columna: palabra, icono y color (no solo color)
+                Item {          // el estado, siempre en la misma columna: con palabra además de color
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 7
                     implicitHeight: etiqueta.implicitHeight
-                    EtiquetaNivel { id: etiqueta; text: unidad.model.estado; nivel: unidad.model.nivel; icono: unidad.model.icono }
+                    EtiquetaNivel { id: etiqueta; text: unidad.model.estado; nivel: unidad.model.nivel }
                 }
                 QQC2.Label {
                     text: unidad.model.nombre
                     font: Kirigami.Theme.fixedWidthFont
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 12
                     elide: Text.ElideRight
+                    HoverHandler { id: sobreNombre }
+                    QQC2.ToolTip.text: unidad.model.que          // qué hace la tarea: a demanda, no en la fila
+                    QQC2.ToolTip.visible: sobreNombre.hovered
+                    QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
                 QQC2.Label {
                     id: detalle
@@ -123,12 +126,12 @@ Item {
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
                 QQC2.Label {
-                    text: unidad.model.instalada ? "próxima: " + unidad.model.proxima : "—"
+                    text: unidad.model.instalada ? unidad.model.proxima : "—"
                     color: Kirigami.Theme.disabledTextColor
                     font.features: { "tnum": 1 }
                     horizontalAlignment: Text.AlignRight
                     HoverHandler { id: sobreProxima }
-                    QQC2.ToolTip.text: "Última corrida: " + unidad.model.ultima + " · calendario: " + unidad.model.calendario
+                    QQC2.ToolTip.text: "Última: " + unidad.model.ultima + " · " + unidad.model.calendario
                     QQC2.ToolTip.visible: sobreProxima.hovered && unidad.model.instalada
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
@@ -183,8 +186,7 @@ Item {
                         anchors.centerIn: parent
                         width: parent.width - Diseno.seccion * 2
                         icon.name: "checkmark"
-                        text: "Hoy no hay nada que retirar"
-                        explanation: "Ninguna entrada pasa de su umbral. Abajo está por qué no actúa cada una."
+                        text: "Nada que retirar"
                     }
                 }
 
@@ -240,7 +242,6 @@ Item {
                                 visible: fila.model.pideRoot
                                 text: "pide root"
                                 nivel: "neutro"
-                                icono: "object-locked-symbolic"
                             }
                             BarraMedida {
                                 Layout.fillWidth: false
@@ -266,7 +267,6 @@ Item {
                             Layout.maximumWidth: Diseno.anchoLectura
                             wrapMode: Text.WordWrap
                             text: fila.model.que + " · " + fila.model.elementos + (fila.model.elementos === 1 ? " elemento" : " elementos")
-                                  + (fila.model.pideRoot ? " · lo retira su propia tarea del sistema, que corre como root" : "")
                         }
                         RowLayout {
                             visible: fila.elegida
@@ -274,14 +274,16 @@ Item {
                             BotonAccion {
                                 objectName: "botonSimularElegida"
                                 accion: raiz.acciones.accion("disco.simular_elegida")
-                                text: "Simular solo esta"
+                                text: "Simular"
                                 plano: false
+                                focusPolicy: Qt.NoFocus          // con el teclado, Intro sobre la fila
                             }
                             BotonAccion {
                                 objectName: "botonRetirarElegida"
                                 accion: raiz.acciones.accion("disco.limpiar_elegida")
-                                text: "Retirar solo esta…"
+                                text: "Retirar…"
                                 plano: false
+                                focusPolicy: Qt.NoFocus          // con el teclado, Suprimir sobre la fila
                             }
                         }
                     }
@@ -297,12 +299,12 @@ Item {
                         Layout.leftMargin: Diseno.ajustado
                         Layout.topMargin: Diseno.ajustado
                         icon.name: raiz.inactivasAbiertas ? "arrow-down" : "arrow-right"
-                        text: "Hoy no actúan: " + raiz.panel.cuantasInactivas + (raiz.panel.cuantasInactivas === 1 ? " entrada" : " entradas")
+                        text: "No actúan: " + raiz.panel.cuantasInactivas
                         checkable: true
                         checked: raiz.inactivasAbiertas
                         onToggled: raiz.inactivasAbiertas = checked
                         Accessible.name: text + (raiz.inactivasAbiertas ? ", desplegado" : ", plegado")
-                        QQC2.ToolTip.text: raiz.inactivasAbiertas ? "Ocultar las entradas que hoy no retiran nada" : "Ver por qué no actúa cada una"
+                        QQC2.ToolTip.text: raiz.inactivasAbiertas ? "Ocultar" : "Ver por qué"
                         QQC2.ToolTip.visible: hovered
                         QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                     }
@@ -331,7 +333,11 @@ Item {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap                             // entero: antes se cortaba sin ayuda
                                 textFormat: Text.PlainText
-                                text: inactiva.model.motivo + " · " + inactiva.model.que
+                                text: inactiva.model.motivo
+                                HoverHandler { id: sobreInactiva }
+                                QQC2.ToolTip.text: inactiva.model.que
+                                QQC2.ToolTip.visible: sobreInactiva.hovered
+                                QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
                                 color: Kirigami.Theme.disabledTextColor
                             }
                         }

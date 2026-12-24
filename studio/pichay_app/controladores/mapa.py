@@ -156,7 +156,7 @@ class Mapa(QObject):
     def _analizar(self, incremental: bool) -> None:
         carpeta = self._carpeta
         if not os.path.isdir(carpeta):
-            self.aviso.emit("Elija una carpeta que exista (Ctrl+O).", "pista")
+            self.aviso.emit("La carpeta no existe", "pista")
             return
         previo = self._analisis if incremental else None
         # sin exclusiones: un analizador de espacio cuenta todo lo que ocupa (también node_modules o .git)

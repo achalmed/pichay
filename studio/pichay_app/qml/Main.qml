@@ -22,7 +22,7 @@ VentanaBase {
     readonly property var mapa: studio.mapa
     readonly property var vistas: [
         { nombre: "resumen", texto: "Resumen", icono: "dialog-information" },
-        { nombre: "mapa", texto: "Mapa del espacio", icono: "office-chart-pie" },
+        { nombre: "mapa", texto: "Mapa", icono: "office-chart-pie" },
         { nombre: "extensiones", texto: "Extensiones", icono: "office-chart-bar" }
     ]
     property string vista: "resumen"
@@ -72,14 +72,14 @@ VentanaBase {
     ElegirCarpeta {
         id: dialogoCarpeta
         objectName: "dialogoCarpeta"
-        titulo: "Elegir la carpeta del mapa"
+        titulo: "Elegir carpeta"
         onElegida: ruta => { ventana.mapa.fijarCarpeta(ruta); ventana.vista = "mapa" }
     }
 
     footer: BarraEstado {
         objectName: "barraEstado"
         tareas: studio.tareas
-        resumen: ventana.enResumen ? ventana.panel.resumenBarra : ventana.mapa.carpetaVisible + " · " + ventana.mapa.resumen
+        resumen: ventana.enResumen ? ventana.panel.resumenBarra : ventana.mapa.resumen
         onProgresoPulsado: ventana.salidaAbierta = true
     }
 
@@ -132,7 +132,7 @@ VentanaBase {
                     Layout.preferredWidth: Kirigami.Units.gridUnit * 22
                     Layout.fillWidth: true
                     Layout.maximumWidth: Kirigami.Units.gridUnit * 26
-                    titulo: "Elegir la carpeta del mapa"
+                    titulo: "Elegir carpeta"
                     nombreAccesible: "Carpeta que mide el mapa"
                     texto: ventana.mapa.carpetaVisible
                     carpetaInicial: ventana.mapa.carpeta
