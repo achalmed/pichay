@@ -123,13 +123,13 @@ class Pulsaciones(unittest.TestCase):
 
     def test_el_resumen_dice_las_tres_cifras_de_un_vistazo(self):
         libre, recuperable, tareas = self.r["indicadores"]
-        self.assertEqual((libre["valor"], libre["nivel"]), ("22,0 GB", "positivo"))
+        self.assertEqual((libre["valor"], libre["nivel"]), ("22,0 GB", ""))      # el color, solo para lo que falla
         self.assertEqual(libre["detalle"], "umbral: 15 GB")
         self.assertEqual(recuperable["valor"], "2,1 GB")
         self.assertEqual(recuperable["detalle"], "4 de 10 entradas")
         self.assertEqual(tareas["valor"], "2 de 3")
         self.assertIn("2 corridas saltadas", tareas["detalle"])
-        self.assertNotEqual(tareas["nivel"], "positivo", "una corrida saltada no es «todo bien»")
+        self.assertEqual(tareas["nivel"], "neutro", "una corrida saltada no es «todo bien»")
 
     def test_lo_retirable_va_de_mayor_a_menor(self):
         self.assertEqual(self.r["orden_entradas"], ["navegador", "snaps", "cache-usuario", "paquetes-cli"])
@@ -141,7 +141,7 @@ class Pulsaciones(unittest.TestCase):
         self.assertEqual((saltada["estado"], saltada["nivel"]), ("saltó 2", "neutro"))
         self.assertEqual(saltada["detalle"], "el equipo no estaba enchufado a la corriente")
         sana = por_nombre["pichay-limpiar.timer"]
-        self.assertEqual((sana["estado"], sana["nivel"], sana["detalle"]), ("corre", "positivo", ""))
+        self.assertEqual((sana["estado"], sana["nivel"], sana["detalle"]), ("corre", "", ""))
 
     def test_las_fechas_de_las_unidades_van_redactadas(self):
         for u in self.r["unidades"]:

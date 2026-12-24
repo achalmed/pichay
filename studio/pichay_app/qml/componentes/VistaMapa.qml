@@ -95,6 +95,7 @@ QQC2.SplitView {
                 Item { Layout.fillWidth: true }
                 Boton {
                     icono: "view-refresh"; texto: "Reanalizar esta carpeta"
+                    visible: !raiz.mapa.nodoActual.esRaiz          // en la raíz es lo mismo que «Actualizar», que está arriba
                     enabled: raiz.mapa.hayAnalisis && !!raiz.mapa.nodoActual.ruta
                     onClicked: raiz.mapa.reanalizarCarpeta(raiz.mapa.nodoActual.ruta)
                 }

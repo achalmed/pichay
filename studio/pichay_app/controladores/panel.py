@@ -38,7 +38,7 @@ def estado_de_unidad(u: motor.Unidad) -> tuple[str, str, str, str]:
                 "main.sh instalar --aplicar")
     if u.saltadas:
         return (f"saltó {u.saltadas}", "neutro", "", u.motivo_salto or "")
-    return ("corre", "positivo", "", "")
+    return ("corre", "", "", "")          # sin color: solo lo que falla lo lleva
 
 
 class Panel(QObject):
@@ -171,14 +171,14 @@ class Panel(QObject):
         sin_instalar = any(not u.instalada for u in e.unidades)
         return [
             {"clave": "libre", "valor": tamano(e.libre_bytes), "rotulo": "libres",
-             "detalle": self.resumenDisco, "nivel": self.nivelDisco if e.aviso else "positivo",
+             "detalle": self.resumenDisco, "nivel": self.nivelDisco if e.aviso else "",
              "icono": "drive-harddisk-symbolic"},
             {"clave": "recuperable", "valor": tamano(e.total_bytes), "rotulo": "retirables",
              "detalle": f"{len(actuan)} de {plural(len(e.entradas), 'entrada', 'entradas')}",
              "icono": "edit-delete-symbolic"},
             {"clave": "tareas", "valor": f"{sanas} de {len(e.unidades)}",
              "rotulo": "tareas corren", "detalle": "" if not e.unidades_enfermas else self.resumenUnidades,
-             "nivel": "positivo" if not e.unidades_enfermas else ("negativo" if sin_instalar else "neutro"),
+             "nivel": "" if not e.unidades_enfermas else ("negativo" if sin_instalar else "neutro"),
              "icono": "chronometer-symbolic"},
         ]
 
