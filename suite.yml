@@ -19,7 +19,7 @@ interfaz: cli+gui
 creado: 2026-12-07
 entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps y df de $HOME; qué se retira y qué no, en config.sh
 depende_de:
-- gui-comun (paquete gui_comun 4.x, solo la ventana)
+- gui-comun (paquete gui_comun 4.6 o posterior, solo la ventana)
 - python3-pyside6 y qml6-module-org-kde-kirigami (solo la ventana)
 - core/env.sh
 - core/shell-lib/logger.sh

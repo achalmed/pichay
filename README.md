@@ -11,7 +11,7 @@ retira lo que llena el disco (cachés del home, paquetes por versión, runtimes 
 
 - Escribe en: archivos, sistema · simula por defecto: sí
 - Entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps y df de $HOME; qué se retira y qué no, en config.sh
-- Depende de: gui-comun (paquete gui_comun 4.x, solo la ventana), python3-pyside6 y qml6-module-org-kde-kirigami (solo la ventana), core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»)
+- Depende de: gui-comun (paquete gui_comun 4.6 o posterior, solo la ventana), python3-pyside6 y qml6-module-org-kde-kirigami (solo la ventana), core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»)
 - Timer: `pichay-limpiar.timer (semanal, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema)`
 - Nota: nace el 2026-12-07 de unir script_limpiar_caches y script_snaps_viejos de scripts-linux, que repetían el mismo oficio con distinto permiso. La alerta de RAM NO entra (decisión del autor: vigilar memoria y liberar disco son oficios distintos) y sigue en scripts-linux/script_alerta_ram; los respaldos tampoco, son un proyecto aparte
 
@@ -71,10 +71,18 @@ Tres pantallas, no más: **Resumen** —cuánto queda libre, las tres tareas con
 liberaría cada entrada—, **Mapa del espacio** y **Extensiones**.
 
 El Resumen responde de un golpe **«¿me queda disco y están corriendo las tareas?»**.
-Arriba, un anillo con lo ocupado y tres cifras; debajo, las tareas con su estado en palabras y lo que se puede
-retirar, de mayor a menor. Elegir una entrada (clic o flechas) enseña sus dos órdenes: simularla sola (Intro) o
-retirarla sola (Suprimir, tras confirmar). Todas las órdenes están en la barra de menú, con su atajo: F5 actualiza,
-Ctrl+E simula, Ctrl+Intro retira, Ctrl+1…3 cambia de vista y F4 abre la salida de la última orden.
+Arriba, un anillo con lo ocupado y tres cifras; debajo, las tareas con su estado y lo retirable, de mayor a menor.
+Una entrada elegida se simula sola con Intro y se retira sola con Suprimir, tras confirmar. Lo que hace cada tarea
+se lee al pasar el ratón por su nombre.
+
+| atajo | orden |
+|---|---|
+| F5 | actualizar |
+| Ctrl+E | simular |
+| Ctrl+Intro | retirar lo que sobra |
+| Ctrl+1 · 2 · 3 | resumen · mapa · extensiones |
+| Ctrl+M · Ctrl+O · Ctrl+D | analizar · elegir carpeta · mostrar en Dolphin |
+| F4 | salida de la última orden |
 
 ![El mapa del espacio](docs/figuras/pichay-mapa.png)
 

@@ -48,8 +48,16 @@ actualizado: 2026-12-24
   - **Un fallo del motor ya no deja la ventana «cargando»**: sale con causa, recurso y qué hacer.
   - **Las extensiones, en filas con barra** en vez del gráfico de columnas (cierra el pendiente del 2026-12-07).
   - **Pruebas que pulsan**: `tests/pulsar.py` abre la ventana sin pantalla sobre `studio/muestra.py` (motor de pega,
-    carpeta de inicio temporal) y pulsa cada orden; `tests/test_pulsar.py` (32) y `tests/test_formato.py` (6) lo
-    comprueban, incluido el recorrido del tabulador. La suite pasa de 28 a 66 pruebas y tarda unos 55 s.
+    carpeta de inicio temporal) y pulsa cada orden; `tests/test_pulsar.py` (33), `tests/test_formato.py` (6) y
+    `tests/test_texto.py` (7) lo comprueban, incluido el recorrido del tabulador. La suite pasa de 28 a 74 pruebas,
+    todas en verde, y tarda unos 55 s.
+  - **Segunda ronda: menos texto.** Fuera los párrafos de los estados vacíos, las indicaciones («clic: subir»,
+    atajos escritos en los mensajes) y lo que se decía dos veces; rótulos de una a tres palabras; lo que explica
+    cada tarea y cada entrada inactiva va a la ayuda emergente; el color, solo en lo que falla.
+    `tests/test_texto.py` pone tope a rótulos y ayudas y prohíbe las indicaciones.
+  - **El tabulador sigue el orden de lectura** en el resumen (lista y después «No actúan»).
+  - **La prueba del motor que fallaba** (`test_limpiar_sin_aplicar_no_escribe_nada`) estaba mal ella: creaba un
+    archivo recién hecho y `cache-usuario` solo retira lo de más de 14 días. El motor no se tocó.
   - **El capturador** (`studio/capturar.py`) usa el entorno común de `gui_comun` y la muestra: iconos y oscuro de
     verdad, y ninguna ruta real. Las tres figuras de `docs/figuras/` son ya de la muestra.
 - **Los snaps dejan de ser una suite** y son el tipo `snaps` de `ENTRADAS`, con su ayudante root en `sbin/` y la
@@ -72,24 +80,17 @@ nada en curso.
 
 ## Por hacer
 
-- 2026-12-24 · **Integrar la rama `claude/modernizacion-dc62f9` en `main`** (dueño: autor), tras verla en una
-  sesión de escritorio de verdad: nada de lo nuevo se probó con ratón, con Kvantum ni con un lector de pantalla
-  (Orca), y el contraste no se midió. Las pruebas pulsan sin pantalla.
-- 2026-12-24 · **`test_limpiar_sin_aplicar_no_escribe_nada` falla en `main`** (dueño: autor): `main.sh limpiar` ya
-  no escribe la palabra «simulación» cuando ninguna entrada actúa. Es del motor y es anterior a la modernización
-  (falla igual en `main`); la sesión no tocó `main.sh` ni `lib/`.
-- 2026-12-24 · **De una entrada al mapa** (dueño: autor decide): «ver en el mapa qué ocupa esta entrada» pide que
-  `main.sh datos` dé la `ruta` de cada entrada. Cambia el contrato (subir `version` en `lib/datos.sh` y
-  `VERSION_CONTRATO` en `motor.py`), así que no se hizo en esta sesión.
-- 2026-12-24 · **El orden del tabulador en el resumen** (dueño: asistente): «Hoy no actúan» va antes que los dos
-  botones de la fila elegida, porque el pie de la lista precede a sus filas en el árbol. Se alcanza todo, pero el
-  orden no es el de lectura.
-- 2026-12-24 · **En oscuro, el icono de «corre» y de «pide root» casi no se ve** (dueño: sesión principal, es de
-  `gui-comun`): `EtiquetaNivel` no recolorea el icono. Anotado en «Para promover» del programa.
-
+- 2026-12-24 · **Integrar la rama `claude/modernizacion-dc62f9` en `main`** (dueño: sesión principal del programa).
+- 2026-12-24 · **Ver la ventana en la sesión de escritorio** (dueño: autor): lector de pantalla (Orca), Kvantum y
+  compositor. Lo demás está comprobado sin pantalla: órdenes pulsadas, recorrido del tabulador y contraste medido.
+- 2026-12-24 · **Contraste del tema claro** (dueño: sesión principal; es de Lliphi y de `gui-comun`, no de este
+  repo): medido sobre las capturas, el texto secundario da 4,42:1 y el naranja de aviso 2,6–2,8:1 (el mínimo es
+  4,5:1). En oscuro todo pasa. La ventana ya solo usa color en lo que falla.
 
 ## Futuro
 
+- De una entrada al mapa («ver qué ocupa esta entrada»): pide que `main.sh datos` dé la `ruta` de cada entrada, y
+  eso cambia el contrato (`version` en `lib/datos.sh` y `VERSION_CONTRATO` en `motor.py`). Decisión del autor.
 - Que `estado` muestre también lo que la ventana enseñará, para que la terminal y la ventana digan lo mismo.
 - Una entrada para los registros rotados de `/var/log` y la caché de apt, que hoy quedan en `BLEACHBIT_A_MANO`
   porque piden root: el timer del sistema que ya existe para los snaps podría llevárselos.
