@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import time
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,6 +62,10 @@ class Qullqa(unittest.TestCase):
         self.cache = self.casa / ".cache" / "basura"
         self.cache.mkdir(parents=True)
         (self.cache / "viejo.bin").write_bytes(b"x" * 4096)
+        # «cache-usuario» solo retira lo que lleva más de 14 días sin tocarse: recién creado no cuenta
+        hace_un_mes = time.time() - 30 * 86400
+        os.utime(self.cache / "viejo.bin", (hace_un_mes, hace_un_mes))
+        os.utime(self.cache, (hace_un_mes, hace_un_mes))
 
     def correr(self, *args: str) -> subprocess.CompletedProcess:
         env = {
