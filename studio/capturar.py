@@ -84,6 +84,10 @@ def main() -> int:
         ventana.setWidth(ancho)
         ventana.setHeight(alto)
     ventana.setProperty("vista", args.vista)
+    # sin pantalla el puntero está en la esquina, sobre el primer menú, que saldría resaltado: se lleva al centro
+    from gui_comun.qt import QPoint
+    from PySide6.QtGui import QCursor
+    QCursor.setPos(ventana.mapToGlobal(QPoint(ventana.width() // 2, ventana.height() - 4)))
     if carpeta:
         piezas["mapa"].fijarCarpeta(carpeta)
     piezas["panel"].actualizar()
@@ -93,7 +97,7 @@ def main() -> int:
     tareas = piezas["tareas"]
     pasos = []
     if args.elegir:
-        pasos.append(lambda: ventana.setProperty("elegida", args.elegir))
+        pasos.append(lambda: piezas["panel"].elegir(args.elegir))
     if args.salida_abierta:
         pasos.append(lambda: piezas["acciones"].ejecutar("disco.simular"))
 

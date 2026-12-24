@@ -18,11 +18,11 @@ from __future__ import annotations
 import os
 import time
 
-from gui_comun.format import format_size
 from gui_comun.history_service import HistoryService
 from gui_comun.modelos import ModeloArbol, ModeloLista, ModeloTabla
 from gui_comun.qt import QGuiApplication, QMimeDatabase, QModelIndex, QObject, Property, Signal, Slot
 
+from pichay_app.formato import tamano as format_size      # con coma decimal, como los porcentajes
 from pichay_app.services import analisis
 
 COLUMNAS_ARBOL = ("Carpeta", "Tamaño", "%", "Archivos")
@@ -82,6 +82,14 @@ class Mapa(QObject):
         self._carpeta = ruta
         self.carpetaCambiada.emit()
         self._carpeta_cambiada()
+
+    @Property(str, notify=carpetaCambiada)
+    def carpetaVisible(self) -> str:
+        """La carpeta como se escribe: con `~` en vez de la carpeta de inicio (que tampoco sale en una captura)."""
+        inicio = os.path.expanduser("~")
+        if self._carpeta == inicio:
+            return "~"
+        return "~" + self._carpeta[len(inicio):] if self._carpeta.startswith(inicio + os.sep) else self._carpeta
 
     @Slot(str)
     def copiarRuta(self, ruta: str) -> None:
@@ -148,7 +156,7 @@ class Mapa(QObject):
     def _analizar(self, incremental: bool) -> None:
         carpeta = self._carpeta
         if not os.path.isdir(carpeta):
-            self.aviso.emit("Elija una carpeta de análisis válida (Ctrl+O).", "aviso")
+            self.aviso.emit("Elija una carpeta que exista (Ctrl+O).", "pista")
             return
         previo = self._analisis if incremental else None
         # sin exclusiones: un analizador de espacio cuenta todo lo que ocupa (también node_modules o .git)
@@ -212,7 +220,7 @@ class Mapa(QObject):
     def resumen(self) -> str:
         c = self.cifras
         if not c:
-            return "Sin analizar (F5)"
+            return "Sin analizar: F5"
         partes = [c["tamano"], f"{c['archivos']} archivos", f"{c['carpetas']} carpetas"]
         if c["hayAhorro"]:
             partes.append(f"{c['ahorro']} compartidos por hardlinks")
@@ -296,15 +304,21 @@ class Mapa(QObject):
             g["texto"] = format_size(g["tamano"])
         return segmentos
 
-    @Property("QVariantMap", notify=analisisCambiado)
-    def barrasExtensiones(self) -> dict:
-        """Las doce extensiones que más pesan, para `Grafico` (barras: categorías y valores en MB)."""
+    @Property("QVariantList", notify=analisisCambiado)
+    def barrasExtensiones(self) -> list:
+        """Las doce extensiones que más pesan, cada una con su tamaño redactado y su parte de la mayor.
+
+        Hasta el 2026-12-24 daba categorías y valores en MB para un gráfico de barras verticales: las etiquetas del
+        eje se encabalgaban, lo que pesaba pocos KB no se veía y sin pantalla no se dibujaba. Ahora son filas con
+        su barra horizontal: la unidad se adapta y la etiqueta va junto a su barra."""
         a = self._analisis
         if a is None:
-            return {}
+            return []
         top = sorted(a.extensiones.items(), key=lambda kv: -kv[1][1])[:12]
-        return {"categorias": [e for e, _ in top], "valores": [round(b / 1048576, 2) for _, (_n, b) in top],
-                "maximo": max([round(b / 1048576, 2) for _, (_n, b) in top] or [1]) * 1.1}
+        mayor = max((b for _, (_n, b) in top), default=0) or 1
+        total = sum(v[1] for v in a.extensiones.values()) or 1
+        return [{"ext": ext, "categoria": analisis.categoria(ext), "texto": format_size(b), "archivos": n,
+                 "porcentaje": _pct(b, total), "fraccion": b / mayor} for ext, (n, b) in top]
 
     @Slot(QModelIndex, result=str)
     def rutaArbol(self, indice) -> str:

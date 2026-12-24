@@ -25,7 +25,12 @@ QQC2.SplitView {
     Settings { category: "mapa"; property alias vista: raiz.forma; property alias modo: raiz.modo; property alias arbol: raiz.conArbol }
     orientation: Qt.Horizontal
 
-    function elegir(ruta, carpeta) { if (carpeta) mapa.irA(ruta); else raiz.elegido = ruta }
+    function elegir(ruta, carpeta) { if (carpeta) raiz.mapa.irA(ruta); else raiz.elegido = ruta }
+    // lo elegido, o la carpeta que se mira: lo que señalan «Mostrar en Dolphin» (Ctrl+D) y el menú «Más»
+    // «raiz.mapa», no «mapa»: en este archivo hay un id «mapa» (el dibujo de rectángulos) y un id gana a una propiedad
+    readonly property string rutaActiva: elegido || (raiz.mapa && raiz.mapa.nodoActual && raiz.mapa.nodoActual.ruta ? raiz.mapa.nodoActual.ruta : "")
+    function mostrarEnDolphin() { if (rutaActiva) escritorio.mostrarEnDolphin(rutaActiva) }
+    Connections { target: raiz.mapa; function onActualCambiado() { raiz.elegido = "" } }
     // el color de la barra de una fila de lo más pesado: el de su segmento (por carpeta) o el de su tipo
     function colorFila(rama, carpeta, categoria) {
         if (porCarpeta) return anillos.colorRama(rama)
@@ -40,7 +45,7 @@ QQC2.SplitView {
         modelo: raiz.mapa.arbol
         expandirAlCargar: 1
         ordenable: true
-        mensajeVacio: "Sin analizar: F5"
+        mensajeVacio: "Sin analizar: Ctrl+M"
         iconoVacio: "folder"
         columnas: [{ ancho: 0, minimo: 8, conIcono: true }, { ancho: 4.5, alinear: "derecha", mono: true }, { ancho: 3.5, alinear: "derecha", secundaria: true }, { ancho: 3.5, alinear: "derecha", secundaria: true, estrecho: true }]
         onFilaActualCambiada: fila => { const r = raiz.mapa.rutaArbol(arbol.indiceDe(fila)); if (r) raiz.mapa.irA(r) }
@@ -157,8 +162,9 @@ QQC2.SplitView {
         RowLayout {
             Layout.margins: Kirigami.Units.smallSpacing
             visible: !!raiz.mapa.nodoActual.ruta
-            QQC2.Button { objectName: "botonDolphin"; text: "Mostrar en Dolphin"; icon.name: "folder-open-symbolic"; onClicked: raiz.escritorio.mostrarEnDolphin(raiz.elegido || raiz.mapa.nodoActual.ruta) }
-            QQC2.ToolButton { icon.name: "overflow-menu"; text: "Más"; display: QQC2.AbstractButton.IconOnly; Accessible.name: "Más órdenes"; onClicked: menuRuta.abrirEn(raiz.elegido || raiz.mapa.nodoActual.ruta, !raiz.elegido) }
+            QQC2.Button { objectName: "botonDolphin"; text: "Mostrar en Dolphin"; icon.name: "system-file-manager"; onClicked: raiz.mostrarEnDolphin(); QQC2.ToolTip.text: "Abre Dolphin con esto señalado (Ctrl+D)"; QQC2.ToolTip.visible: hovered; QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay }
+            Boton { objectName: "botonSubir"; icono: "go-up"; texto: "Subir a la carpeta que la contiene (Alt+Flecha arriba)"; enabled: raiz.mapa.hayAnalisis && !raiz.mapa.nodoActual.esRaiz; onClicked: raiz.mapa.subir() }
+            Boton { objectName: "botonMasRuta"; icono: "overflow-menu"; texto: "Más órdenes para esta ruta: abrir, usar como carpeta de análisis, copiar"; onClicked: menuRuta.abrirEn(raiz.rutaActiva, !raiz.elegido) }
         }
         Kirigami.ListSectionHeader { Layout.fillWidth: true; text: "Lo más pesado" }
         ListView {
@@ -166,9 +172,26 @@ QQC2.SplitView {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            objectName: "listaPesados"
             model: raiz.mapa.contenido
-            QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
+            QQC2.ScrollBar.vertical: QQC2.ScrollBar { id: barraLista }
+            currentIndex: -1
+            activeFocusOnTab: true
+            keyNavigationEnabled: true
+            highlightFollowsCurrentItem: false
+            onActiveFocusChanged: if (activeFocus && currentIndex < 0 && count > 0) currentIndex = 0
+            // con el teclado se hace aquí lo que con el ratón en los anillos: los anillos y el treemap son de puntero
+            Keys.onReturnPressed: if (currentItem) raiz.elegir(currentItem.ruta, currentItem.carpeta)
+            Keys.onEnterPressed: if (currentItem) raiz.elegir(currentItem.ruta, currentItem.carpeta)
+            Keys.onRightPressed: if (currentItem && currentItem.carpeta) raiz.mapa.irA(currentItem.ruta)
+            Keys.onLeftPressed: raiz.mapa.subir()
+            Keys.onPressed: event => {
+                if (event.key === Qt.Key_Backspace) { raiz.mapa.subir(); event.accepted = true }
+                else if (event.key === Qt.Key_Menu && currentItem) { menuRuta.abrirEn(currentItem.ruta, currentItem.carpeta); event.accepted = true }
+            }
+            Accessible.role: Accessible.List
             Accessible.name: "Lo más pesado de la carpeta actual"
+            Accessible.description: "Flechas para recorrer; Intro o flecha derecha entra en una carpeta; Retroceso o flecha izquierda sube; la tecla Menú abre las órdenes de la ruta."
             delegate: QQC2.ItemDelegate {
                 id: fila
                 required property string nombre
@@ -180,16 +203,20 @@ QQC2.SplitView {
                 required property string categoria
                 required property string icono
                 required property int rama
+                required property int index
                 width: ListView.view.width
                 highlighted: ruta === raiz.elegido
                 hoverEnabled: true
+                focusPolicy: Qt.NoFocus                 // el foco es de la lista: un tabulador, no uno por fila
                 leftInset: Kirigami.Units.smallSpacing / 2
                 rightInset: Kirigami.Units.smallSpacing / 2
                 topInset: 1
                 bottomInset: 1
                 leftPadding: Kirigami.Units.largeSpacing
-                background: FondoSeleccion { elegida: fila.highlighted; sobre: fila.hovered; pulsada: fila.pressed; foco: fila.visualFocus }
-                onClicked: raiz.elegir(ruta, carpeta)
+                // sitio para la barra de desplazamiento: antes tapaba el porcentaje y el final del tamaño
+                rightPadding: Kirigami.Units.largeSpacing + (barraLista.visible ? barraLista.width : 0)
+                background: FondoSeleccion { elegida: fila.highlighted; sobre: fila.hovered; pulsada: fila.pressed; foco: lista.activeFocus && fila.ListView.isCurrentItem }
+                onClicked: { lista.currentIndex = index; lista.forceActiveFocus(); raiz.elegir(ruta, carpeta) }
                 TapHandler { acceptedButtons: Qt.RightButton; onTapped: menuRuta.abrirEn(fila.ruta, fila.carpeta) }
                 Accessible.name: nombre + ", " + texto + ", " + porcentaje + (carpeta ? ", carpeta: entrar" : "")
                 QQC2.ToolTip.text: fila.carpeta ? "Entrar en " + fila.nombre : fila.nombre
@@ -198,7 +225,7 @@ QQC2.SplitView {
                 contentItem: ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing
                     RowLayout {
-                        Kirigami.Icon { source: fila.icono; implicitWidth: Kirigami.Units.iconSizes.small; implicitHeight: implicitWidth }
+                        Kirigami.Icon { source: fila.icono; implicitWidth: Kirigami.Units.iconSizes.small; implicitHeight: implicitWidth; Accessible.ignored: true }
                         QQC2.Label { text: fila.nombre; elide: Text.ElideMiddle; Layout.fillWidth: true; color: Kirigami.Theme.textColor; font.weight: fila.highlighted ? Font.DemiBold : Font.Normal }
                         // las cifras en la letra del texto, tabulares (antes en monoespaciada, que mezclaba dos letras)
                         QQC2.Label { text: fila.texto; font.features: { "tnum": 1 }; color: Kirigami.Theme.disabledTextColor }
@@ -228,7 +255,7 @@ QQC2.SplitView {
                     }
                 }
             }
-            Kirigami.PlaceholderMessage { anchors.centerIn: parent; width: parent.width - Kirigami.Units.gridUnit * 2; visible: lista.count === 0; text: raiz.mapa.hayAnalisis ? "Carpeta vacía" : "Sin analizar: F5"; icon.name: "office-chart-pie" }
+            Kirigami.PlaceholderMessage { anchors.centerIn: parent; width: parent.width - Kirigami.Units.gridUnit * 2; visible: lista.count === 0; text: raiz.mapa.hayAnalisis ? "Carpeta vacía" : "Sin analizar"; explanation: raiz.mapa.hayAnalisis ? "" : "«Analizar la carpeta» (Ctrl+M o F5) la recorre y dice qué ocupa cada cosa."; icon.name: "office-chart-pie" }
         }
     }
 

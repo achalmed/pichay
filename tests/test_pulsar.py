@@ -5,7 +5,7 @@ pulsarlas y ninguna prueba lo decía: el menú de una ruta llamaba a un controla
 Dolphin» a un método que la base no tiene, «Elegir la carpeta del mapa» no la atendía nadie, y «Retirar lo que
 sobra» y «Abrir en la terminal» llamaban a funciones inexistentes de la base. `tests/pulsar.py` abre la ventana sin
 pantalla con el Python del sistema, pulsa cada una y devuelve lo que pasó; aquí se comprueba. Una sola corrida
-(unos 4 s) para todas las pruebas de la clase.
+(unos 8 s) para todas las pruebas de la clase.
 
 Nada sale de la prueba: el motor es de pega (`studio/muestra.py`), Dolphin y la terminal no se lanzan (se anota la
 orden) y la carpeta de inicio es temporal, bajo `$XDG_CACHE_HOME/pytest/`.
@@ -56,6 +56,7 @@ class Pulsaciones(unittest.TestCase):
 
     def test_la_ventana_lee_la_muestra(self):
         self.assertTrue(self.r["hayDatos"])
+        self.assertEqual((self.r["activas"], self.r["inactivas"]), (4, 6))
 
     # --- las tres órdenes rotas del diagnóstico -------------------------------------------------
     def test_elegir_la_carpeta_del_mapa_abre_el_dialogo_y_fija_la_carpeta(self):
@@ -110,6 +111,92 @@ class Pulsaciones(unittest.TestCase):
         self.assertEqual(orden[:3], ["/usr/bin/konsole", "--workdir", str(REPO)])
         self.assertIn("estado", orden[-1])
         self.assertNotIn("--aplicar", " ".join(orden))
+
+    # --- lo que llegó con la modernización ------------------------------------------------------
+    def test_toda_accion_esta_en_un_menu(self):
+        """R9: lo que solo tiene atajo no existe para quien no lo recuerda."""
+        fuera = set(self.r["acciones"]) - set(self.r["acciones_en_menus"])
+        self.assertEqual(fuera, set(), f"acciones que no están en ningún menú: {sorted(fuera)}")
+
+    def test_ningun_atajo_se_repite(self):
+        self.assertEqual(self.r["atajos_repetidos"], {})
+
+    def test_el_resumen_dice_las_tres_cifras_de_un_vistazo(self):
+        libre, recuperable, tareas = self.r["indicadores"]
+        self.assertEqual((libre["valor"], libre["nivel"]), ("22,0 GB", "positivo"))
+        self.assertIn("umbral de 15 GB", libre["detalle"])
+        self.assertEqual(recuperable["valor"], "2,1 GB")
+        self.assertIn("4 de 10", recuperable["detalle"])
+        self.assertEqual(tareas["valor"], "2 de 3")
+        self.assertIn("2 corridas saltadas", tareas["detalle"])
+        self.assertNotEqual(tareas["nivel"], "positivo", "una corrida saltada no es «todo bien»")
+
+    def test_lo_retirable_va_de_mayor_a_menor(self):
+        self.assertEqual(self.r["orden_entradas"], ["navegador", "snaps", "cache-usuario", "paquetes-cli"])
+
+    def test_el_estado_de_una_unidad_se_dice_con_palabras_e_icono(self):
+        """R16: una unidad que se saltó sale `Result=success`; el estado no puede ir solo en color."""
+        por_nombre = {u["nombre"]: u for u in self.r["unidades"]}
+        saltada = por_nombre["pichay-snaps.timer"]
+        self.assertEqual((saltada["estado"], saltada["nivel"]), ("saltó 2", "neutro"))
+        self.assertIn("2 corridas", saltada["detalle"])
+        self.assertTrue(saltada["icono"])
+        sana = por_nombre["pichay-limpiar.timer"]
+        self.assertEqual((sana["estado"], sana["nivel"]), ("corre", "positivo"))
+
+    def test_las_fechas_de_las_unidades_van_redactadas(self):
+        for u in self.r["unidades"]:
+            for campo in ("ultima", "proxima"):
+                self.assertNotRegex(u[campo] or "", r"\d{4}-\d{2}-\d{2}T", f"{u['nombre']}: fecha ISO cruda")
+
+    def test_la_barra_de_estado_dice_cuando_se_leyo_y_que(self):
+        self.assertRegex(self.r["barra_estado"], r"Leído a las \d\d:\d\d")      # R24: el dato lleva su hora
+        self.assertIn("10 entradas", self.r["barra_estado"])
+
+    def test_elegir_una_entrada_ensena_sus_dos_ordenes_y_solo_las_suyas(self):
+        self.assertEqual(self.r["elegida"], "navegador")
+        self.assertTrue(self.r["elegida_botones_visibles"])
+        self.assertFalse(self.r["no_elegida_botones_visibles"])
+
+    def test_simular_solo_la_elegida_no_aplica_y_abre_la_salida(self):
+        self.assertEqual(self.r["simular_elegida"], ["limpiar --solo navegador"])
+        self.assertTrue(self.r["salida_tras_simular"], "tras simular hay que ver qué se retiraría")
+
+    def test_retirar_solo_la_elegida_pregunta_y_dice_solo_lo_suyo(self):
+        self.assertTrue(self.r["retirar_elegida_pregunta"])
+        self.assertIn("navegador", self.r["retirar_elegida_consecuencias"])
+        self.assertNotIn("cache-usuario", self.r["retirar_elegida_consecuencias"])
+        self.assertEqual(self.r["retirar_elegida_sin_confirmar"], [])
+        self.assertEqual(self.r["retirar_elegida"], ["limpiar --solo navegador --aplicar --si"])
+
+    def test_lo_que_no_actua_va_plegado_y_se_despliega(self):
+        self.assertTrue(self.r["inactivas_plegadas"])
+        self.assertTrue(self.r["inactivas_pulsado"], "no se encontró «Hoy no actúan»")
+        self.assertTrue(self.r["inactivas_desplegadas"])
+
+    def test_las_vistas_se_cambian_por_su_accion(self):
+        self.assertEqual(self.r["vistas"], ["mapa", "extensiones", "resumen"])
+
+    def test_el_panel_de_salida_se_abre_y_se_cierra(self):
+        self.assertTrue(self.r["salida_abierta"])
+        self.assertTrue(self.r["salida_cerrada"])
+
+    def test_el_mapa_por_sus_acciones(self):
+        self.assertFalse(self.r["subir_en_la_raiz"], "en la raíz del análisis «Subir» va desactivada")
+        self.assertEqual(self.r["accion_dolphin"], [["/usr/bin/dolphin", "--select", self.inicio + "/videos"]])
+        self.assertTrue(self.r["subir_dentro"])
+        self.assertTrue(self.r["subir_vuelve"])
+
+    def test_configurar_abre_el_archivo_de_configuracion(self):
+        self.assertEqual(self.r["ajustes_abre"], [str(REPO / "config.sh")])
+
+    def test_si_el_motor_falla_se_dice_con_causa_y_no_se_queda_esperando(self):
+        self.assertFalse(self.r["fallo_cargando"], "un fallo del motor dejaba la ventana «cargando» para siempre")
+        e = self.r["fallo_error"]
+        for clave in ("descripcion", "causa", "recurso", "accion"):          # R25
+            self.assertTrue(e.get(clave), f"al error le falta «{clave}»")
+        self.assertIn("no se pudo leer el disco", e["detalle"])
+        self.assertTrue(self.r["fallo_tarjeta_visible"])
 
 
 if __name__ == "__main__":

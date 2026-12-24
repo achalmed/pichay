@@ -1,6 +1,8 @@
-// VistaExtensiones — qué tipos de archivo ocupan la carpeta: las doce extensiones que más pesan en barras (Grafico de
-// gui-comun, MB), las categorías con su parte del total y la tabla completa (archivos y bytes por extensión), que se
-// exporta a CSV.
+// VistaExtensiones — qué tipos de archivo ocupan la carpeta: las doce extensiones que más pesan, cada una con su
+// barra (del color de su categoría) y su tamaño al lado; las categorías con su parte del total; y la tabla completa.
+// Hasta el 2026-12-24 las doce iban en un gráfico de barras verticales en MB: las etiquetas del eje se encabalgaban,
+// lo que pesaba pocos KB no se veía y la escala no era la de los datos. En filas, la etiqueta va con su barra, la
+// unidad se adapta a cada cifra y las longitudes se comparan sobre una escala común.
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
@@ -16,27 +18,41 @@ QQC2.SplitView {
     ColumnLayout {
         QQC2.SplitView.fillWidth: true
         spacing: 0
-        // el título del gráfico como título (antes, una anotación con borde dentro del gráfico, que parecía una ayuda)
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.leftMargin: Kirigami.Units.largeSpacing
-            Layout.rightMargin: Kirigami.Units.largeSpacing
-            Layout.topMargin: Kirigami.Units.largeSpacing
-            visible: raiz.mapa.hayAnalisis
-            Kirigami.Heading { level: 4; text: "Las doce extensiones que más ocupan"; Layout.fillWidth: true; elide: Text.ElideRight }
-            QQC2.Label { text: "en MB"; color: Kirigami.Theme.disabledTextColor; font: Kirigami.Theme.smallFont }
-        }
-        Grafico {
+        Kirigami.ListSectionHeader { Layout.fillWidth: true; text: "Las doce extensiones que más ocupan" }
+        Kirigami.PlaceholderMessage {
+            visible: !raiz.mapa.hayAnalisis
             Layout.fillWidth: true
             Layout.fillHeight: true
-            barras: raiz.mapa.barrasExtensiones.categorias ? raiz.mapa.barrasExtensiones : null
-            yMinimo: 0
-            yMaximo: raiz.mapa.barrasExtensiones.maximo || 1
-            etiquetaY: "MB"
-            mensajeVacio: "Analice la carpeta (F5)"
-            nombreAccesible: "Espacio por extensión"
+            Layout.margins: Kirigami.Units.gridUnit * 2
+            icon.name: "office-chart-bar"
+            text: "Sin analizar"
+            explanation: "«Analizar la carpeta» (Ctrl+M o F5) la recorre y dice qué tipos de archivo la ocupan."
         }
-        Kirigami.ListSectionHeader { Layout.fillWidth: true; text: "Por categoría" }
+        Repeater {
+            model: raiz.mapa.barrasExtensiones
+            delegate: RowLayout {
+                id: barra
+                required property var modelData
+                objectName: "extension-" + modelData.ext
+                Layout.fillWidth: true
+                Layout.leftMargin: Kirigami.Units.largeSpacing
+                Layout.rightMargin: Kirigami.Units.largeSpacing
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                spacing: Kirigami.Units.largeSpacing
+                Accessible.role: Accessible.ListItem
+                Accessible.name: modelData.ext + ": " + modelData.texto + ", " + modelData.porcentaje + ", en " + modelData.archivos + " archivos"
+                QQC2.Label { text: barra.modelData.ext; font: Kirigami.Theme.fixedWidthFont; elide: Text.ElideRight; Layout.preferredWidth: Kirigami.Units.gridUnit * 7 }
+                Item {
+                    Layout.fillWidth: true
+                    implicitHeight: Kirigami.Units.smallSpacing * 2
+                    Rectangle { anchors.fill: parent; radius: height / 2; color: Qt.alpha(Kirigami.Theme.textColor, 0.08) }
+                    Rectangle { width: Math.max(height, parent.width * barra.modelData.fraccion); height: parent.height; radius: height / 2; color: Qt.alpha(raiz.colores.color(barra.modelData.categoria), 0.85) }
+                }
+                QQC2.Label { text: barra.modelData.texto; font.features: { "tnum": 1 }; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: Kirigami.Units.gridUnit * 5 }
+                QQC2.Label { text: barra.modelData.porcentaje; font.features: { "tnum": 1 }; color: Kirigami.Theme.disabledTextColor; horizontalAlignment: Text.AlignRight; Layout.preferredWidth: Kirigami.Units.gridUnit * 3.5 }
+            }
+        }
+        Kirigami.ListSectionHeader { Layout.fillWidth: true; text: "Por categoría"; visible: raiz.mapa.hayAnalisis }
         Repeater {
             model: raiz.mapa.categorias
             delegate: RowLayout {
@@ -60,7 +76,7 @@ QQC2.SplitView {
                 }
             }
         }
-        Item { Layout.preferredHeight: Kirigami.Units.largeSpacing }
+        Item { Layout.fillHeight: true }
     }
     ColumnLayout {
         QQC2.SplitView.preferredWidth: Kirigami.Units.gridUnit * 28
