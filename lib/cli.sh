@@ -32,7 +32,7 @@ Subcomandos:
   avisar        Mira el disco y avisa si está bajo el umbral. Solo lee; lo corre ${UNIDAD_AVISO}.timer.
   probar        Lanza un aviso de cada nivel para oírlo y verlo. No cambia nada.
   datos         Lo mismo que «estado», en JSON, para la ventana y para otros programas. Solo lee.
-  instalar      Pone los tres timers: ${UNIDAD_LIMPIAR}, ${UNIDAD_AVISO} y ${UNIDAD_SNAPS}
+  instalar      Pone los cuatro timers: ${UNIDAD_LIMPIAR}, ${UNIDAD_PRUEBAS}, ${UNIDAD_AVISO} y ${UNIDAD_SNAPS}
                 (simula sin --aplicar; el de snaps pide sudo).
   desinstalar   Los detiene y borra (simula sin --aplicar).
 

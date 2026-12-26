@@ -76,6 +76,7 @@ GitHub recoja basura. Cero blobs con la ruta real en los 45 commits publicados; 
 
 - 2026-12-25 · Entrada `pytest`: retira de `~/.cache/pytest` cada carpeta con más de un día. Había 8 GB que
   «cache-usuario» no veía, porque medía la antigüedad de la carpeta entera y esa cambia con cada corrida.
+  La retira a diario `pichay-pruebas.timer` (decisión del autor); lo demás sigue semanal.
 
 ## En curso
 

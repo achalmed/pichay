@@ -116,6 +116,7 @@ mostrar_estado() {
 
     log_section "Unidades"
     for unidad in "${UNIDAD_LIMPIAR}.timer:${CALENDARIO_LIMPIAR}" \
+                  "${UNIDAD_PRUEBAS}.timer:${CALENDARIO_PRUEBAS}" \
                   "${UNIDAD_AVISO}.timer:${CALENDARIO_AVISO}" \
                   "${UNIDAD_SNAPS}.timer:${CALENDARIO_SNAPS}"; do
         calendario="${unidad#*:}"; unidad="${unidad%%:*}"

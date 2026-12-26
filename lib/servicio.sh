@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  lib/servicio.sh — Instalar y desinstalar las tres unidades
+#  lib/servicio.sh — Instalar y desinstalar las cuatro unidades
 # =============================================================================
 #
-#  Antes había dos instaladores, uno por suite. Ahora uno y tres unidades, ninguna residente:
+#  Antes había dos instaladores, uno por suite. Ahora uno y cuatro unidades, ninguna residente:
 #
 #    pichay-limpiar.timer    usuario, CALENDARIO_LIMPIAR   las cachés de la carpeta de inicio
+#    pichay-pruebas.timer    usuario, CALENDARIO_PRUEBAS   solo la entrada «pytest»
 #    pichay-aviso.timer      usuario, CALENDARIO_AVISO     mira el disco y avisa; solo lee
 #    pichay-snaps.timer      SISTEMA, CALENDARIO_SNAPS     /var/lib/snapd (pide root)
 #
@@ -71,6 +72,8 @@ renderizar() {
         -e "s|@AYUDANTE_SNAPS@|${AYUDANTE_SNAPS}|g" \
         -e "s|@CALENDARIO_LIMPIAR@|${CALENDARIO_LIMPIAR}|g" \
         -e "s|@RETRASO_AZAR_LIMPIAR@|${RETRASO_AZAR_LIMPIAR}|g" \
+        -e "s|@CALENDARIO_PRUEBAS@|${CALENDARIO_PRUEBAS}|g" \
+        -e "s|@RETRASO_AZAR_PRUEBAS@|${RETRASO_AZAR_PRUEBAS}|g" \
         -e "s|@CALENDARIO_SNAPS@|${CALENDARIO_SNAPS}|g" \
         -e "s|@CALENDARIO_AVISO@|${CALENDARIO_AVISO}|g" \
         -e "s|@RETRASO_AZAR_AVISO@|${RETRASO_AZAR_AVISO}|g" \
@@ -82,6 +85,7 @@ renderizar() {
 # --- unidades_usuario() / unidades_sistema() -------------------------------
 unidades_usuario() {
     printf '%s\n' "${UNIDAD_LIMPIAR}.service" "${UNIDAD_LIMPIAR}.timer" \
+                  "${UNIDAD_PRUEBAS}.service" "${UNIDAD_PRUEBAS}.timer" \
                   "${UNIDAD_AVISO}.service" "${UNIDAD_AVISO}.timer"
 }
 unidades_sistema() {
@@ -93,9 +97,9 @@ unidades_sistema() {
 instalar_servicio() {
     local aplicar="$1" destino unidad
     destino="$(carpeta_unidades)"
-    log_section "Instalar ${UNIDAD_LIMPIAR}.timer (${CALENDARIO_LIMPIAR}), ${UNIDAD_AVISO}.timer (${CALENDARIO_AVISO}) y ${UNIDAD_SNAPS}.timer (${CALENDARIO_SNAPS})"
+    log_section "Instalar ${UNIDAD_LIMPIAR}.timer (${CALENDARIO_LIMPIAR}), ${UNIDAD_PRUEBAS}.timer (${CALENDARIO_PRUEBAS}), ${UNIDAD_AVISO}.timer (${CALENDARIO_AVISO}) y ${UNIDAD_SNAPS}.timer (${CALENDARIO_SNAPS})"
     if [ "$aplicar" != true ]; then
-        log_info "simulación: escribiría en ${destino} las cuatro unidades de usuario y, con sudo, las dos"
+        log_info "simulación: escribiría en ${destino} las seis unidades de usuario y, con sudo, las dos"
         log_info "del sistema en ${CARPETA_UNIDADES_SISTEMA} más el ayudante en ${AYUDANTE_SNAPS}. Las unidades:"
         while IFS= read -r unidad; do
             log_plain ""
@@ -112,8 +116,8 @@ instalar_servicio() {
         renderizar "${PICHAY_DIR}/systemd/${unidad}.in" > "${destino}/${unidad}"
     done < <(unidades_usuario)
     systemctl --user daemon-reload
-    systemctl --user enable --now "${UNIDAD_LIMPIAR}.timer" "${UNIDAD_AVISO}.timer"
-    log_ok "instalado: ${UNIDAD_LIMPIAR}.timer (${CALENDARIO_LIMPIAR}) y ${UNIDAD_AVISO}.timer (${CALENDARIO_AVISO})."
+    systemctl --user enable --now "${UNIDAD_LIMPIAR}.timer" "${UNIDAD_PRUEBAS}.timer" "${UNIDAD_AVISO}.timer"
+    log_ok "instalado: ${UNIDAD_LIMPIAR}.timer (${CALENDARIO_LIMPIAR}), ${UNIDAD_PRUEBAS}.timer (${CALENDARIO_PRUEBAS}) y ${UNIDAD_AVISO}.timer (${CALENDARIO_AVISO})."
 
     # --- del sistema (pide root) --------------------------------------------
     if [ "$(id -u)" -ne 0 ] && [ ! -t 0 ] && ! sudo -n true 2>/dev/null; then
@@ -139,7 +143,7 @@ instalar_servicio() {
 # Arguments: $1 aplicar (true/false).
 desinstalar_servicio() {
     local aplicar="$1" unidad puesto=0
-    log_section "Desinstalar ${UNIDAD_LIMPIAR}, ${UNIDAD_AVISO} y ${UNIDAD_SNAPS}"
+    log_section "Desinstalar ${UNIDAD_LIMPIAR}, ${UNIDAD_PRUEBAS}, ${UNIDAD_AVISO} y ${UNIDAD_SNAPS}"
     while IFS= read -r unidad; do
         [ -f "$(ruta_unidad "$unidad")" ] && puesto=1
     done < <(unidades_usuario; unidades_sistema)
@@ -152,7 +156,7 @@ desinstalar_servicio() {
         log_info "para hacerlo: pichay desinstalar --aplicar"
         return 0
     fi
-    systemctl --user disable --now "${UNIDAD_LIMPIAR}.timer" "${UNIDAD_AVISO}.timer" 2>/dev/null || true
+    systemctl --user disable --now "${UNIDAD_LIMPIAR}.timer" "${UNIDAD_PRUEBAS}.timer" "${UNIDAD_AVISO}.timer" 2>/dev/null || true
     while IFS= read -r unidad; do
         rm -f "$(ruta_unidad "$unidad")"
     done < <(unidades_usuario)

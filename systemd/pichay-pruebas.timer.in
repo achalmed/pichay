@@ -1,0 +1,12 @@
+# pichay-pruebas.timer.in — plantilla; la renderiza «pichay instalar». El calendario, en config.sh.
+[Unit]
+Description=Pichay, espacio: retira a diario los restos de las corridas de pruebas
+
+[Timer]
+OnCalendar=@CALENDARIO_PRUEBAS@
+RandomizedDelaySec=@RETRASO_AZAR_PRUEBAS@
+# Persistent (N 5.3): si el equipo estaba apagado a la hora, corre al encenderlo.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,14 @@
+# pichay-pruebas.service.in — plantilla; la renderiza «pichay instalar». La unidad instalada no se edita.
+[Unit]
+Description=Pichay, espacio: retira los restos de las corridas de pruebas
+Documentation=file://@PICHAY@/README.md
+
+[Service]
+Type=oneshot
+# PATH mínimo (N 5.3): el programa es Bash y solo usa binarios del sistema.
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+# %h es la carpeta de inicio: la unidad no lleva ninguna ruta literal (N 5.1 y 5.3).
+# Solo la entrada «pytest»; lo demás es de pichay-limpiar.timer, semanal.
+ExecStart=/usr/bin/bash @PICHAY@/main.sh limpiar --aplicar --si --solo pytest
+Nice=19
+IOSchedulingClass=idle

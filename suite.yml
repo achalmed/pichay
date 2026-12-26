@@ -30,5 +30,5 @@ depende_de:
 - flatpak (solo la entrada «flatpak»)
 - bleachbit (solo la entrada «bleachbit»)
 pruebas: tests/run.sh   # sintaxis, el contrato de datos y 22 pruebas (unittest; pytest si está)
-timer: pichay-limpiar.timer (semanal, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema)
+timer: pichay-limpiar.timer (semanal, usuario), pichay-pruebas.timer (diario, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema)
 nota: 'nace el 2026-12-07 de unir script_limpiar_caches y script_snaps_viejos de scripts-linux, que repetían el mismo oficio con distinto permiso. La alerta de RAM NO entra (decisión del autor: vigilar memoria y liberar disco son oficios distintos) y sigue en scripts-linux/script_alerta_ram; los respaldos tampoco, son un proyecto aparte'

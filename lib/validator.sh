@@ -108,6 +108,7 @@ validate_bleachbit() {
 validate_plantillas() {
     local f
     for f in "${UNIDAD_LIMPIAR}.service.in" "${UNIDAD_LIMPIAR}.timer.in" \
+             "${UNIDAD_PRUEBAS}.service.in" "${UNIDAD_PRUEBAS}.timer.in" \
              "${UNIDAD_AVISO}.service.in" "${UNIDAD_AVISO}.timer.in" \
              "${UNIDAD_SNAPS}.service.in" "${UNIDAD_SNAPS}.timer.in"; do
         if [ ! -f "${PICHAY_DIR}/systemd/${f}" ]; then

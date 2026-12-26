@@ -73,10 +73,11 @@ unidad_estado() {
 }
 
 # --- unidades_declaradas() -------------------------------------------------
-# Output: «unidad<TAB>sufijo<TAB>calendario<TAB>qué hace» por línea, las tres de este programa.
+# Output: «unidad<TAB>sufijo<TAB>calendario<TAB>qué hace» por línea, las cuatro de este programa.
 unidades_declaradas() {
     printf '%s\t%s\t%s\t%s\n' \
         "${UNIDAD_LIMPIAR}" timer "${CALENDARIO_LIMPIAR}" "retira las entradas de la carpeta de inicio" \
+        "${UNIDAD_PRUEBAS}" timer "${CALENDARIO_PRUEBAS}" "retira los restos de las corridas de pruebas" \
         "${UNIDAD_AVISO}"   timer "${CALENDARIO_AVISO}"   "mira el espacio libre y avisa; solo lee" \
         "${UNIDAD_SNAPS}"   timer "${CALENDARIO_SNAPS}"   "retira las revisiones viejas de los snaps (root)"
 }

@@ -27,14 +27,17 @@ source "$_d/core/env.sh"; unset _d
 # =============================================================================
 #  1. Unidades de systemd
 # =============================================================================
-# Tres timers, ninguno residente. El disco se llena en horas, así que mirarlo cada
+# Cuatro timers, ninguno residente. El disco se llena en horas, así que mirarlo cada
 # INTERVALO_DISCO basta y no hace falta un proceso despierto gastando RAM.
 UNIDAD_AVISO="pichay-aviso"        # timer de usuario: mira el disco y avisa si está bajo el umbral
 UNIDAD_LIMPIAR="pichay-limpiar"    # timer de usuario: las cachés del home
+UNIDAD_PRUEBAS="pichay-pruebas"    # timer de usuario: solo la entrada «pytest»
 UNIDAD_SNAPS="pichay-snaps"        # timer del SISTEMA: /var/lib/snapd (pide root)
 
 CALENDARIO_LIMPIAR="weekly"
 RETRASO_AZAR_LIMPIAR="2h"          # RandomizedDelaySec: no coincide con el arranque ni con otras tareas
+CALENDARIO_PRUEBAS="*-*-* 07:30"   # diario: un día de pruebas llegó a dejar 6 GB (2026-12-23)
+RETRASO_AZAR_PRUEBAS="10m"
 CALENDARIO_SNAPS="weekly"
 CALENDARIO_AVISO="*:0/30"   # cada media hora: solo mira el espacio libre, no borra nada
 RETRASO_AZAR_AVISO="2m"

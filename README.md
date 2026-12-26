@@ -12,7 +12,7 @@ retira lo que llena el disco (cachés del home, paquetes por versión, runtimes 
 - Escribe en: archivos, sistema · simula por defecto: sí
 - Entrada: las cachés de la carpeta de inicio, /var/lib/snapd/snaps y df de $HOME; qué se retira y qué no, en config.sh
 - Depende de: gui-comun (paquete gui_comun 4.6 o posterior, solo la ventana), python3-pyside6 y qml6-module-org-kde-kirigami (solo la ventana), core/env.sh, core/shell-lib/logger.sh, bash, rsync no; find, du, df (coreutils y findutils), notify-send y paplay (solo para avisar), snapd (solo la entrada «snaps»), flatpak (solo la entrada «flatpak»), bleachbit (solo la entrada «bleachbit»)
-- Timer: `pichay-limpiar.timer (semanal, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema)`
+- Timer: `pichay-limpiar.timer (semanal, usuario), pichay-pruebas.timer (diario, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema)`
 - Nota: nace el 2026-12-07 de unir script_limpiar_caches y script_snaps_viejos de scripts-linux, que repetían el mismo oficio con distinto permiso. La alerta de RAM NO entra (decisión del autor: vigilar memoria y liberar disco son oficios distintos) y sigue en scripts-linux/script_alerta_ram; los respaldos tampoco, son un proyecto aparte
 
 Comandos:
@@ -26,7 +26,7 @@ main.sh datos
 studio/main.py
 ```
 
-<sub>Bloque generado desde `suite.yml` por `core/suites.py generar` (2026-12-07); no se edita a mano.</sub>
+<sub>Bloque generado desde `suite.yml` por `core/suites.py generar` (2026-12-25); no se edita a mano.</sub>
 <!-- suite:fin -->
 
 <!-- suites:inicio -->
@@ -34,9 +34,9 @@ Suites de esta carpeta (1); índice global en `meta/INDICE_SCRIPTS.md`. Patrón:
 
 | Suite | Carpeta | Objetivo | Escribe en | Simula | Timer | Estado | Patrón |
 |---|---|---|---|---|---|---|---|
-| `pichay` | [pichay](./) | sistema | archivos, sistema | sí | pichay-limpiar.timer (semanal, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema) | activo | `MCL` |
+| `pichay` | [pichay](./) | sistema | archivos, sistema | sí | pichay-limpiar.timer (semanal, usuario), pichay-pruebas.timer (diario, usuario), pichay-aviso.timer (cada media hora, usuario), pichay-snaps.timer (semanal, sistema) | activo | `MCL` |
 
-<sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-12-07); no se edita a mano.</sub>
+<sub>Bloque generado desde los `suite.yml` por `core/suites.py generar` (2026-12-25); no se edita a mano.</sub>
 <!-- suites:fin -->
 
 Mantiene el disco con sitio: **retira lo que lo llena** y **avisa antes de que se acabe**.
@@ -104,16 +104,17 @@ main.sh estado                    # el disco, qué liberaría cada entrada y los
 main.sh limpiar                   # simula: dice qué retiraría y cuánto liberaría
 main.sh limpiar --aplicar         # lo retira de verdad (pregunta, salvo con --si)
 main.sh avisar                    # mira el disco y avisa si está bajo el umbral
-main.sh instalar --aplicar        # pone los tres timers (el de snaps pide sudo)
+main.sh instalar --aplicar        # pone los cuatro timers (el de snaps pide sudo)
 ```
 
 **Todo simula salvo `--aplicar`.** Los subcomandos que solo leen (`estado`, `avisar`, `probar`) rechazan `--aplicar`, para que una orden de más no engañe.
 
-## Los tres timers
+## Los cuatro timers
 
 | unidad | ámbito | cuándo | qué hace |
 |---|---|---|---|
 | `pichay-limpiar.timer` | usuario | `CALENDARIO_LIMPIAR` (semanal) | retira las entradas de la carpeta de inicio |
+| `pichay-pruebas.timer` | usuario | `CALENDARIO_PRUEBAS` (diario, 07:30) | solo la entrada `pytest`: restos de pruebas con más de un día |
 | `pichay-aviso.timer` | usuario | `CALENDARIO_AVISO` (cada media hora) | mira el espacio libre y avisa; solo lee |
 | `pichay-snaps.timer` | **sistema** (root) | `CALENDARIO_SNAPS` (semanal) | `/var/lib/snapd/snaps`, por el ayudante de `sbin/` |
 
@@ -147,7 +148,7 @@ Todo en `config.sh`; después, `main.sh instalar --aplicar`:
 ```bash
 tests/run.sh                                  # sintaxis, el contrato de datos y las pruebas
 main.sh estado && main.sh limpiar             # solo lee · simula
-main.sh instalar                              # simula: enseña las seis unidades renderizadas
+main.sh instalar                              # simula: enseña las ocho unidades renderizadas
 systemctl --user list-timers 'pichay-*' && systemctl list-timers 'pichay-*'
 python3 ../core/archivos.py validar pichay && python3 ../core/suites.py validar
 ```

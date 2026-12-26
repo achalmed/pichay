@@ -56,7 +56,7 @@ tests/run.sh
 bash -n main.sh; for f in lib/*.sh config.sh sbin/*; do bash -n "$f"; done
 main.sh estado          # solo lee
 main.sh limpiar         # simula
-main.sh instalar        # simula: imprime las cinco unidades ya renderizadas
+main.sh instalar        # simula: imprime las ocho unidades ya renderizadas
 systemctl --user list-timers 'pichay-*'; systemctl list-timers 'pichay-*'
 python3 ../core/suites.py validar
 python3 ../core/archivos.py validar pichay

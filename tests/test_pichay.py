@@ -8,6 +8,7 @@ copiados, igual que hacen las pruebas de meta/respaldos. Ninguna toca la máquin
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -103,6 +104,21 @@ class Qullqa(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse((self.casa / ".config" / "systemd" / "user" / "pichay-limpiar.timer").exists())
         self.assertIn("simulación", r.stdout)
+        self.assertNotRegex(r.stdout, r"@[A-Z_]+@", "una plantilla quedó con un hueco sin rellenar")
+
+    def test_la_pasada_diaria_solo_toca_las_pruebas(self):
+        """El timer diario retira los restos viejos y deja los de hoy y las demás cachés."""
+        unidad = (PICHAY / "systemd/pichay-pruebas.service.in").read_text()
+        orden = re.search(r"main\.sh (limpiar .*--solo.*)", unidad).group(1).split()
+        viejo, nuevo = (self.casa / ".cache/pytest" / n for n in ("vieja", "nueva"))
+        otra = self.casa / ".cache/otra"
+        for c in (viejo, nuevo, otra):
+            c.mkdir(parents=True); (c / "a").write_text("x")
+        for c in (viejo, otra):
+            os.utime(c, (time.time() - 30 * 86400,) * 2)
+        r = self.correr(*orden)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual([c.exists() for c in (viejo, nuevo, otra)], [False, True, True])
 
     # --- que la CLI no engañe ------------------------------------------------
     def test_aplicar_no_vale_con_los_que_solo_leen(self):
