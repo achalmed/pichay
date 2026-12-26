@@ -1,6 +1,6 @@
 ---
 tipo: estado
-actualizado: 2026-12-24
+actualizado: 2026-12-25
 ---
 # Estado — pichay
 
@@ -73,6 +73,9 @@ seguían enseñando la ruta real. Con permiso del autor se reescribieron los cua
 (`git filter-repo --blob-callback`, sustituyendo los dos blobs por sus versiones redactadas) y se rehízo el remoto
 —borrado y vuelto a crear—, porque un `push --force` deja los objetos viejos alcanzables por su SHA hasta que
 GitHub recoja basura. Cero blobs con la ruta real en los 45 commits publicados; el árbol de trabajo no cambió.
+
+- 2026-12-25 · Entrada `pytest`: retira de `~/.cache/pytest` cada carpeta con más de un día. Había 8 GB que
+  «cache-usuario» no veía, porque medía la antigüedad de la carpeta entera y esa cambia con cada corrida.
 
 ## En curso
 

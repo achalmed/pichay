@@ -102,7 +102,9 @@ ENTRADAS=(
     "claude-registros|contenido|${DIR_CLAUDE}/logs|7|0|*|los registros de la aplicación de escritorio"
     "claude-code-bundles|versiones|${DIR_CLAUDE}/claude-code|0|200|1|los paquetes de la CLI por versión: se guarda la más nueva"
     "claude-code-vm|versiones|${DIR_CLAUDE}/claude-code-vm|0|200|1|los paquetes de máquina virtual por versión: se guarda la más nueva"
-    "cache-usuario|contenido|${DIR_CACHE}|14|0|*|~/.cache: modelos descargados, cachés de pytest y de los proyectos"
+    # va aparte de «cache-usuario»: la carpeta cambia a diario y nunca cumpliría sus 14 días (llegó a 8 GB el 2026-12-25)
+    "pytest|contenido|${DIR_CACHE}/pytest|1|0|*|las carpetas que deja cada corrida de pruebas"
+    "cache-usuario|contenido|${DIR_CACHE}|14|0|*|~/.cache: modelos descargados y cachés de los proyectos"
     "zen|contenido|${DIR_ZEN}|0|100|*|la caché del navegador Zen (flatpak)"
     "flatpak|flatpak|-|0|0|user|los runtimes de flatpak que ya no usa ninguna app"
     "snaps|snaps|${CARPETA_SNAPS}|0|0|-|las revisiones viejas (deshabilitadas) de los snaps; pide root"
